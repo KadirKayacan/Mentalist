@@ -1,0 +1,82 @@
+# Development
+
+## Setup
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev,docs,speed]"
+```
+
+## Checks
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 -m ruff check .
+python3 -m mypy mentalist
+python3 -m mentalist --list-sites > /dev/null
+python3 -m mentalist --doctor
+```
+
+The live rule check needs internet access and may report `SKIP` for
+rate-limited sites:
+
+```bash
+python3 -m mentalist --selftest --threads 8 --delay 0.5
+```
+
+## Package layout
+
+| File | Purpose |
+|---|---|
+| `mentalist/core.py` | site definitions, HTTP, detection, output |
+| `mentalist/cli.py` | CLI, config merge, cache, control probe |
+| `mentalist/config.py` | TOML configuration |
+| `mentalist/cache.py` | SQLite result cache |
+| `mentalist/history.py` | SQLite scan history + diff |
+| `mentalist/report.py` | self-contained HTML report |
+| `mentalist/notify.py` | Slack/Discord/Telegram/webhook |
+| `mentalist/server.py` | web UI + JSON API |
+| `mentalist/mcp.py` | MCP server |
+| `mentalist/tui.py` | curses TUI |
+| `mentalist/plugins.py` | `sites.d` loader |
+| `mentalist/homebrew.py` | Homebrew formula generator |
+
+## Docs
+
+```bash
+mkdocs serve
+mkdocs build --strict
+```
+
+## Docs deployment
+
+`.github/workflows/docs.yml` builds the site with `mkdocs build --strict` and
+deploys it to GitHub Pages. Enable **Settings → Pages → Source: GitHub Actions**
+once in the repository.
+
+## Release
+
+Tagging `v*` triggers `.github/workflows/release.yml`:
+
+1. tests
+2. sdist + wheel
+3. `twine check`
+4. GitHub release
+5. PyPI trusted publishing (`environment: pypi` must be configured)
+
+## Homebrew
+
+After a PyPI release, generate the formula:
+
+```bash
+python -m mentalist.homebrew 2.10.0 --output packaging/homebrew/mentalist.rb
+```
+
+The `homebrew` workflow can push it to a tap if `HOMEBREW_TAP_REPO` and
+`HOMEBREW_TAP_TOKEN` secrets are configured.
+
+## Adding a site
+
+See [Platforms](platforms.md). Every new rule needs a synthetic test in
+`tests/test_detection.py` and a live `--selftest` check.

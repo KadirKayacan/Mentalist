@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.git/
+.github/
+tests/
+dist/
+build/
+*.egg-info/
+.venv/
+*.json
+*.csv
+*.log

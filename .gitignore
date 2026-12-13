@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.json
+*.csv
+!sites.json
+
+build/
+dist/
+*.egg-info/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+mentalist.toml
+*.log
+site/
+*.jsonl

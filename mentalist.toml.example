@@ -1,0 +1,62 @@
+# mentalist configuration (all keys are optional)
+# CLI flags override these values.
+
+threads = 16
+timeout = 12
+retries = 1
+delay = 0.3
+backend = "auto"          # auto | urllib | curl
+control = "auto"          # auto | all | off
+cache = true
+cache_ttl = 21600         # seconds
+# cache_path = "~/.cache/mentalist/cache.db"
+circuit_breaker = true
+adaptive = true
+per_host_limit = 2
+color = true
+hyperlinks = true
+history = true
+# history_path = "~/.local/share/mentalist/history.db"
+# html = "report.html"
+
+# watch mode + notifications
+# watch = true
+# interval = 3600
+# max_runs = 0
+# notify_on = "changes"        # changes | found | all
+# slack_webhook = "https://hooks.slack.com/services/..."
+# discord_webhook = "https://discord.com/api/webhooks/..."
+# webhook = "https://example.com/hook"
+# telegram_token = "123456:ABC..."
+# telegram_chat = "-1001234567890"
+
+# web UI / API defaults
+# serve_host = "127.0.0.1"
+# serve_port = 8765
+# serve_token = "change-me"
+
+# site plugin packs (sites.d/*.toml)
+# sites_dir = "~/.config/mentalist/sites.d"
+# no_plugins = false
+
+# proxy = "http://127.0.0.1:8080"
+# proxy_file = "proxies.txt"
+
+# log_level = "WARNING"
+# log_file = "mentalist.log"
+
+# Default selection (comma separated, same syntax as -s/-x/-c)
+# sites = "github,gitlab,linkedin"
+# exclude = "medium,twitch"
+# category = "security,social"
+
+# Output defaults
+# all = false
+# verify = false
+# compact = false
+# wide = false
+# urls = false
+# json = "results.json"
+# csv = "results.csv"
+# jsonl = "results.jsonl"   # streaming, one line per result
+# deadline = 0              # seconds per username scan (0 = off)

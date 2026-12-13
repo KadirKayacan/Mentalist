@@ -1,0 +1,22 @@
+class Mentalist < Formula
+  include Language::Python::Virtualenv
+
+  desc "Verified username availability checker across 200+ platforms"
+  homepage "{{HOMEPAGE}}"
+  url "{{SDIST_URL}}"
+  sha256 "{{SHA256}}"
+  license "MIT"
+  version "{{VERSION}}"
+
+  depends_on "python@3.12"
+  depends_on "curl"
+
+  def install
+    virtualenv_install_with_resources
+  end
+
+  test do
+    assert_match "mentalist #{version}", shell_output("#{bin}/mentalist --version")
+    assert_match "sites", shell_output("#{bin}/mentalist --list-sites")
+  end
+end
