@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.11.0
+
+### Added
+
+- Expanded the catalog from 227 to **410 platforms** (183 extended sites).
+- Extended rules were derived by probing a real account and two random accounts
+  per site; sites without a clear, stable distinction were skipped.
+- New coverage includes Mastodon/Lemmy/Pixelfed/PeerTube instances, forums,
+  marketplaces, regional networks and additional social platforms.
+- Extended sites are scanned by default and marked with
+  `note="extended catalog; probed ..."`; most use a 404/410 status rule
+  (`medium` confidence), while title/body/redirect rules are `high` confidence.
+- `tools/import_sherlock.py` and `tools/validate_extended.py` maintainer tools.
+- 3 additional tests (119 total, 2 skipped when httpx is absent).
+
+## 2.10.2
 ## 2.10.2
 
 ### Changed

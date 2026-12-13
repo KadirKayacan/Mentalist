@@ -44,6 +44,8 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field, replace
 
+from .extended import build_sites as _build_extended_sites
+
 from . import __version__ as VERSION
 MAX_BODY = 1_500_000
 REDIRECT_CODES = (301, 302, 303, 307, 308)
@@ -761,6 +763,8 @@ SITES = [
       note="via r.jina.ai reader",
       test_found="weibo", test_missing="zzq9nope7t2xyz"),
 ]
+
+SITES.extend(_build_extended_sites(S))
 
 SITE_BY_NAME = {s.name.lower(): s for s in SITES}
 PLUGIN_SITES: set[str] = set()

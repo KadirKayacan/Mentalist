@@ -1,6 +1,7 @@
 # Platforms
 
-**227 verified platforms** plus runtime plugin packs. See the full list with:
+**410 platforms** (227 curated + 183 extended) plus runtime plugin packs.
+See the full list with:
 
 ```bash
 mentalist --list-sites
@@ -11,15 +12,15 @@ mentalist --list-sites -c security
 
 | Category | Count | Examples |
 |---|---|---|
-| coding | 57 | GitHub, GitLab, Codeberg, Docker Hub, Hugging Face, Devpost, language forums |
-| social | 31 | Telegram, Bluesky, Mastodon, TikTok, Threads, Facebook, X, Pinterest, Ekşi Sözlük, Weibo |
-| writing | 29 | Medium, Substack, WordPress, Goodreads, StoryGraph, Naver Blog, Hatena |
-| design | 15 | DeviantArt, Dribbble, Figma, Behance, VSCO, Cargo |
-| gaming | 11 | Steam, Chess.com, Lichess, osu!, Speedrun.com, GOG, Minecraft |
-| security | 10 | TryHackMe, HackerOne, Bugcrowd, CyberDefenders, Infosec Exchange, Privacy Guides |
-| music | 10 | SoundCloud, Bandcamp, Last.fm, Spotify, Mixcloud, Podbean |
-| video | 7 | YouTube, Twitch, Rumble, Dailymotion, Vimeo, PeerTube |
-| other | 57 | LinkedIn, Patreon, Gumroad, Calendly, Wikipedia family, Kickstarter |
+| coding | 87 | GitHub, GitLab, Codeberg, Docker Hub, Hugging Face, Devpost, language forums |
+| social | 65 | Telegram, Bluesky, Mastodon, TikTok, Threads, Facebook, X, Pinterest, Ekşi Sözlük, Weibo |
+| writing | 42 | Medium, Substack, WordPress, Goodreads, StoryGraph, Naver Blog, Hatena |
+| design | 27 | DeviantArt, Dribbble, Figma, Behance, VSCO, Cargo |
+| gaming | 26 | Steam, Chess.com, Lichess, osu!, Speedrun.com, GOG, Minecraft |
+| security | 20 | TryHackMe, HackerOne, Bugcrowd, CyberDefenders, Infosec Exchange, Privacy Guides |
+| music | 20 | SoundCloud, Bandcamp, Last.fm, Spotify, Mixcloud, Podbean |
+| video | 10 | YouTube, Twitch, Rumble, Dailymotion, Vimeo, PeerTube |
+| other | 113 | LinkedIn, Patreon, Gumroad, Calendly, Wikipedia family, Kickstarter |
 
 ## Adding a platform
 

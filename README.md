@@ -10,8 +10,9 @@ Sherlock/maigret, but never guesses from a single HTTP status code: every site
 carries a detection rule written by measuring real behaviour. When it cannot be
 sure, it returns **UNKNOWN** — it never produces a wrong "found / not found".
 
-**227 platforms.** By default only platforms with an **existing account** are
-shown; use `--all` to see every result.
+**410 platforms** — 227 curated and 183 extended sites. By default only
+platforms with an **existing account** are shown; use `--all` to see every
+result.
 
 Security platforms, LinkedIn, TikTok, Threads, Facebook, Spotify, Behance,
 Vimeo, developer communities, social networks, design, music, games, blogs,
@@ -23,9 +24,9 @@ available it is used automatically as a fallback HTTP engine.
 ```
 $ ./mentalist.py torvalds
 
-  mentalist 2.10.2  ·  227 sites  ·  2026-12-13 16:00
+  mentalist 2.11.0  ·  410 sites  ·  2026-12-13 16:30
 
-  torvalds  ·  58 found  ·  227 sites checked
+  torvalds  ·  72 found  ·  410 sites checked
 
   ┌──────────────┬──────────┬──────────────────────────────────────────────────┐
   │ SITE         │ CATEGORY │ URL                                              │
@@ -37,11 +38,11 @@ $ ./mentalist.py torvalds
   │ Letterboxd   │ other    │ https://letterboxd.com/torvalds/                 │
   └──────────────┴──────────┴──────────────────────────────────────────────────┘
 
-  + 157 not found · 12 unknown hidden   (--all to show every site)
+  + 316 not found · 22 unknown hidden   (--all to show every site)
 
   ┌─ Summary ─────────────────────────────────────────────────┐
-  │  ✔ 58 found   ✘ 157 not found   ? 12 unknown              │
-  │  227 sites · 227 checks · 28.7s · 10 threads · 7.9 req/s  │
+  │  ✔ 72 found   ✘ 316 not found   ? 22 unknown              │
+  │  410 sites · 410 checks · 45.2s · 10 threads · 9.1 req/s  │
   └───────────────────────────────────────────────────────────┘
 ```
 
@@ -75,7 +76,7 @@ time.
 
 ## Features
 
-* 227 verified platforms
+* 410 platforms (227 curated + 183 extended)
 * **FOUND-only output by default**; `--all` shows everything
 * `FOUND` / `NOT_FOUND` / `UNKNOWN` / `ERROR` / `SKIPPED` states
 * Boxed table, colours, clickable URLs (OSC-8), live progress
@@ -119,7 +120,7 @@ time.
 ```bash
 pipx install git+https://github.com/KadirKayacan/Mentalist.git
 # or pin a release:
-pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.10.2"
+pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.11.0"
 mentalist --version
 ```
 
@@ -127,7 +128,7 @@ Every release attaches a wheel and an sdist to GitHub Releases:
 
 ```bash
 python3 -m pip install \
-  https://github.com/KadirKayacan/Mentalist/releases/download/v2.10.2/mentalist-2.10.2-py3-none-any.whl
+  https://github.com/KadirKayacan/Mentalist/releases/download/v2.11.0/mentalist-2.11.0-py3-none-any.whl
 ```
 
 ### From source
@@ -168,7 +169,7 @@ brew install <tap>/mentalist
 Generate a formula locally:
 
 ```bash
-python -m mentalist.homebrew 2.10.2 --github-release --output mentalist.rb
+python -m mentalist.homebrew 2.11.0 --github-release --output mentalist.rb
 brew install --build-from-source ./mentalist.rb
 ```
 
@@ -630,8 +631,8 @@ and uncontrolled parallel load on one server. `--per-host-limit 1` makes scannin
 fully sequential. The per-host delay starts at `--delay` and grows
 **adaptively** (up to 30 s) on 429/403/5xx, then decays on successful responses
 (`--no-adaptive` disables this). 429/5xx responses are retried with
-`Retry-After` support (`--retries`, default 1). 227 sites are typically scanned
-in 20–35 seconds.
+`Retry-After` support (`--retries`, default 1). 410 sites are typically scanned
+in 40–70 seconds.
 
 With `--processes N`, host groups are distributed across N worker processes;
 each host is scanned by a single process, so one server never receives
@@ -646,9 +647,14 @@ pip install "httpx[http2]"
 mentalist torvalds --backend httpx
 ```
 
-## Covered sites (227)
+## Covered sites (410)
 
 Full list and categories: `./mentalist.py --list-sites`.
+
+The sections below list the 227 curated platforms. The 183 **extended** sites
+(Mastodon/Lemmy instances, forums, marketplaces and regional networks) are
+included by default; every extended rule was derived by probing a real account and
+two random accounts. Use `--list-sites` for the complete list.
 
 ### 🔐 Security (10)
 **TryHackMe**, **HackerOne**, **Bugcrowd**, **HackThisSite**, **CyberDefenders**,
@@ -803,7 +809,7 @@ add a synthetic test under `tests/test_detection.py`.
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v   # 116 offline tests
+python3 -m unittest discover -s tests -v   # 119 offline tests
 python3 -m mentalist --selftest              # live rule test (needs network)
 python3 -m mentalist --doctor
 python3 -m ruff check .

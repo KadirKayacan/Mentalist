@@ -29,7 +29,8 @@ python3 -m mentalist --selftest --threads 8 --delay 0.5
 
 | File | Purpose |
 |---|---|
-| `mentalist/core.py` | site definitions, HTTP, detection, output |
+| `mentalist/core.py` | curated site definitions, HTTP, detection, output |
+| `mentalist/extended.py` | generated extended catalog rules |
 | `mentalist/cli.py` | CLI, config merge, cache, control probe |
 | `mentalist/config.py` | TOML configuration |
 | `mentalist/cache.py` | SQLite result cache |
@@ -42,12 +43,52 @@ python3 -m mentalist --selftest --threads 8 --delay 0.5
 | `mentalist/plugins.py` | `sites.d` loader |
 | `mentalist/homebrew.py` | Homebrew formula generator |
 
+## Extended catalog
+
+`mentalist/extended.py` is generated; do not edit it by hand. The importer
+probes a claimed account and two random accounts per site and only keeps sites
+whose responses are clearly distinguishable:
+
+```bash
+# fresh probe run (needs the Sherlock data.json snapshot)
+python tools/import_sherlock.py --data /tmp/sherlock-sites.json \
+  --output mentalist/extended.py
+
+# validate every generated rule through the real engine
+python tools/validate_extended.py --workers 8
+```
+
+Sites with `403`/`429`, JS-only shells, or identical responses for existing and
+random users are skipped. Status-only rules get `medium` confidence; title,
+body and redirect rules get `high`. The generated report is written to
+`/tmp/sherlock-report.json` and `/tmp/extended-validation.json`.
+
 ## Docs
 
 ```bash
 mkdocs serve
 mkdocs build --strict
 ```
+
+## Extended catalog
+
+`mentalist/extended.py` is generated; do not edit it by hand. The importer
+probes a claimed account and two random accounts per site and only keeps sites
+whose responses are clearly distinguishable:
+
+```bash
+# fresh probe run (needs the Sherlock data.json snapshot)
+python tools/import_sherlock.py --data /tmp/sherlock-sites.json \
+  --output mentalist/extended.py
+
+# validate every generated rule through the real engine
+python tools/validate_extended.py --workers 8
+```
+
+Sites with `403`/`429`, JS-only shells, or identical responses for existing and
+random users are skipped. Status-only rules get `medium` confidence; title,
+body and redirect rules get `high`. The generated report is written to
+`/tmp/sherlock-report.json` and `/tmp/extended-validation.json`.
 
 ## Docs deployment
 
@@ -71,7 +112,7 @@ The release is GitHub-only; no PyPI credentials or environments are required.
 After a GitHub release (the sdist is attached as an asset), generate the formula:
 
 ```bash
-python -m mentalist.homebrew 2.10.2 --github-release \
+python -m mentalist.homebrew 2.11.0 --github-release \
   --output packaging/homebrew/mentalist.rb
 ```
 
