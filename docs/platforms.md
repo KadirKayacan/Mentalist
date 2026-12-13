@@ -1,6 +1,6 @@
 # Platforms
 
-**411 platforms** (228 curated + 183 extended) plus runtime plugin packs.
+**414 platforms** (232 curated + 182 extended) plus runtime plugin packs.
 See the full list with:
 
 ```bash
@@ -12,15 +12,15 @@ mentalist --list-sites -c security
 
 | Category | Count | Examples |
 |---|---|---|
-| coding | 87 | GitHub, GitLab, Codeberg, Docker Hub, Hugging Face, Devpost, language forums |
-| social | 65 | Telegram, Bluesky, Mastodon, TikTok, Threads, Facebook, X, Pinterest, Ekşi Sözlük, Weibo |
-| writing | 42 | Medium, Substack, WordPress, Goodreads, StoryGraph, Naver Blog, Hatena |
-| design | 27 | DeviantArt, Dribbble, Figma, Behance, VSCO, Cargo |
+| coding | 88 | GitHub, GitLab, Codeberg, Docker Hub, Hugging Face, Devpost, language forums |
+| social | 64 | Telegram, Bluesky, Mastodon, TikTok, Threads, Facebook, X, Pinterest, Ekşi Sözlük, Weibo |
+| writing | 43 | Medium, Substack, WordPress, Goodreads, StoryGraph, Naver Blog, Hatena |
+| design | 28 | DeviantArt, Dribbble, Figma, Behance, VSCO, Cargo |
 | gaming | 26 | Steam, Chess.com, Lichess, osu!, Speedrun.com, GOG, Minecraft |
 | security | 20 | TryHackMe, HackerOne, Bugcrowd, CyberDefenders, Infosec Exchange, Privacy Guides |
-| music | 20 | SoundCloud, Bandcamp, Last.fm, Spotify, Mixcloud, Podbean |
-| video | 11 | YouTube, Twitch, Rumble, Dailymotion, Vimeo, PeerTube |
-| other | 113 | LinkedIn, Patreon, Gumroad, Calendly, Wikipedia family, Kickstarter |
+| music | 21 | SoundCloud, Bandcamp, Last.fm, Spotify, Mixcloud, Podbean |
+| video | 12 | YouTube, Twitch, Rumble, Dailymotion, Vimeo, PeerTube |
+| other | 112 | LinkedIn, Patreon, Gumroad, Calendly, Wikipedia family, Kickstarter |
 
 ## Adding a platform
 

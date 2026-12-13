@@ -1,6 +1,6 @@
 # Mentalist
 
-**Mentalist** is a **verified username availability checker** across 411 platforms. Built for
+**Mentalist** is a **verified username availability checker** across 414 platforms. Built for
 people who would rather see `UNKNOWN` than a wrong answer.
 
 ```bash
@@ -9,9 +9,9 @@ mentalist torvalds
 ```
 
 ```
-  mentalist 2.11.1  ·  411 sites
+  mentalist 2.12.0  ·  414 sites
 
-  torvalds  ·  73 found  ·  411 sites checked
+  torvalds  ·  77 found  ·  414 sites checked
 
   │ SITE         │ CATEGORY │ URL                                  │
   │ GitHub       │ coding   │ https://github.com/torvalds          │
@@ -41,7 +41,7 @@ If the site cannot be judged reliably, the result is `UNKNOWN`.
 
 ## Features
 
-- 411 platforms (228 curated + 183 extended) + `sites.d` plugin packs
+- 414 platforms (232 curated + 182 extended) + `sites.d` plugin packs
 - `FOUND` / `NOT_FOUND` / `UNKNOWN` / `ERROR` / `SKIPPED`
 - Found-only output by default, `--all` for everything
 - `--verify`, `--control` (soft-404 probe), `--explain`

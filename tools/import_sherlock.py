@@ -122,7 +122,7 @@ CATEGORY_OVERRIDES = {
     "Pixelfed Art": "social", "TILvids": "video", "TechHub Social": "social",
     "Mastodon Online": "social", "Mastodon World": "social",
 }
-SKIP_NAMES = {"HudsonRock", "Rarible"}
+SKIP_NAMES = {"HudsonRock", "Rarible", "Twitter"}
 SKIP_URL_PATTERNS = (r"/search/\d+/", r"/api/v4/", r"api/json")
 
 LOGIN_WORDS = ("sign in", "log in", "login", "sign up", "create an account")

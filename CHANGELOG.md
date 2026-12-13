@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.12.0
+
+### Added
+
+- **Picsart** via its JSON API (`status=success` vs `reason=user_not_found`).
+- **GitHub Gist** and **TwitchTracker** with 404-based rules.
+- **Smule** and **Academia.edu** via the `r.jina.ai` reader. Cloudflare
+  challenges now return `UNKNOWN` instead of a false result.
+- Reader responses (`Title: ...`) are parsed into the detection title, so
+  title rules work for Jina-backed sites.
+- Removed the duplicate extended `Twitter` entry; `X (Twitter)` covers it.
+
+### Changed
+
+- 414 platforms (232 curated + 182 extended).
+- 126 offline tests.
+- Compared with maigret for `kadirkayacan`: added Picsart, GitHub Gist,
+  TwitchTracker, Smule and Academia.edu, which maigret found but Mentalist
+  missed. Maigret's Pastebin, Jimdo, mssg.me, Memrise, Championat, Wattpad
+  and op.gg hits were false positives (404/parked/search pages).
+
+## 2.11.1
 ## 2.11.1
 
 ### Fixed

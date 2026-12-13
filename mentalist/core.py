@@ -125,6 +125,7 @@ class Site:
     confidence: str = "high"
     timeout: float | None = None
     generic_found: bool = True  # 2xx without an explicit found rule => FOUND
+    recheck_title: bool = False  # retry a title-based NOT_FOUND once
     third_party: bool = False
     experimental: bool = False
     note: str = ""
@@ -139,6 +140,10 @@ def S(name, url, category, **kw):
 SITES = [
     # ---------------------------------------------------------------- coding
     S("GitHub", "https://github.com/{u}", "coding",
+      test_found="torvalds", test_missing="zzq9nope7t2"),
+    S("GitHub Gist", "https://gist.github.com/{u}", "coding",
+      nf_status=(404,), confidence="high",
+      note="gist pages return 404 for missing users",
       test_found="torvalds", test_missing="zzq9nope7t2"),
     S("GitLab", "https://gitlab.com/{u}", "coding",
       nf_url=(r"/users/sign_in",), confidence="medium",
@@ -232,9 +237,13 @@ SITES = [
     S("YouTube", "https://www.youtube.com/@{u}", "video",
       test_found="MrBeast", test_missing="zzq9nope7t2"),
     S("Twitch", "https://www.twitch.tv/{u}", "video",
-      nf_title=(r"^Twitch$",),
+      nf_title=(r"^Twitch$",), recheck_title=True,
       found_title=(r".+\s-\s(?:Live on\s)?Twitch$",), generic_found=False,
       test_found="shroud", test_missing="zzq9nope7t2"),
+    S("TwitchTracker", "https://twitchtracker.com/{u}", "video",
+      nf_status=(404,), confidence="high",
+      note="Twitch statistics site; 404 for missing streamers",
+      test_found="twitch", test_missing="zzq9nope7t2"),
     S("Rumble", "https://rumble.com/user/{u}", "video",
       test_found="Rumble", test_missing="zzq9nope7t2"),
     S("Dailymotion", "https://www.dailymotion.com/{u}", "video",
@@ -251,6 +260,11 @@ SITES = [
       test_found="RJ", test_missing="zzq9nope7t2"),
     S("SoundCloud", "https://soundcloud.com/{u}", "music",
       test_found="soundcloud", test_missing="zzq9nope7t2"),
+    S("Smule", "https://r.jina.ai/https://www.smule.com/{u}", "music",
+      found_title=(r"'s on Smule",), nf_title=(r"Page Not Found",),
+      generic_found=False, confidence="medium", third_party=True,
+      note="via r.jina.ai reader (Cloudflare); may return UNKNOWN",
+      test_found="smule", test_missing="zzq9nope7t2"),
 
     # ---------------------------------------------------------------- gaming
     S("Chess.com", "https://www.chess.com/member/{u}", "gaming",
@@ -275,6 +289,13 @@ SITES = [
     # ---------------------------------------------------------------- design
     S("DeviantArt", "https://www.deviantart.com/{u}", "design",
       test_found="spyed", test_missing="zzq9nope7t2"),
+    S("Picsart", "https://api.picsart.com/users/show/{u}.json", "design",
+      nf_body=(r'"reason"\s*:\s*"user_not_found"',),
+      found_body=(r'"status"\s*:\s*"success"',), generic_found=False,
+      headers=(("Accept", "application/json"),),
+      confidence="high",
+      note="API: status=success vs reason=user_not_found",
+      test_found="adam", test_missing="zzq9nope7t2"),
     S("Dribbble", "https://dribbble.com/{u}", "design",
       test_found="dribbble", test_missing="zzq9nope7t2"),
     S("Flickr", "https://www.flickr.com/people/{u}", "design",
@@ -533,8 +554,14 @@ SITES = [
     S("YouPic", "https://youpic.com/photographer/{u}/", "design",
       confidence="medium",
       test_found="youpic", test_missing="zzq9nope7t2"),
-    S("Academia.edu", "https://{u}.academia.edu", "other",
+    S("Academia.edu",
+      "https://r.jina.ai/https://independent.academia.edu/{u}", "writing",
+      found_title=(r"Profile on Academia\.edu",),
+      nf_title=(r"wrong aisle|Page Not Found",),
+      nf_body=(r"Error:\s*404",), generic_found=False,
       user_pattern=r"^[a-z0-9][a-z0-9-]{0,62}$", lowercase=True,
+      confidence="high", third_party=True,
+      note="via r.jina.ai reader (Cloudflare); may return UNKNOWN",
       test_found="academia", test_missing="zzq9nope7t2"),
     S("Infosec Exchange", "https://infosec.exchange/@{u}", "security",
       test_found="GossiTheDog", test_missing="zzq9nope7t2"),
@@ -824,6 +851,11 @@ DISPLAY_URLS = {
     "Behance": "https://www.behance.net/{u}",
     "Pinterest": "https://www.pinterest.com/{u}/",
     "YouNow": "https://www.younow.com/{u}/",
+    "Picsart": "https://picsart.com/u/{u}",
+    "Smule": "https://www.smule.com/{u}",
+    "Academia.edu": "https://independent.academia.edu/{u}",
+    "GitHub Gist": "https://gist.github.com/{u}",
+    "TwitchTracker": "https://twitchtracker.com/{u}",
 }
 # aliases users may type
 ALIASES = {
@@ -1020,9 +1052,11 @@ def _decode(raw: bytes, headers: dict) -> str:
 
 def _title(html: str) -> str:
     m = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
-    if not m:
-        return ""
-    return re.sub(r"\s+", " ", m.group(1)).strip()
+    if m:
+        return re.sub(r"\s+", " ", m.group(1)).strip()
+    # Jina/reader responses are Markdown and start with "Title: ...".
+    m = re.search(r"^Title:\s*(.+?)\s*$", html, re.M)
+    return m.group(1).strip() if m else ""
 
 
 def visible_text(html: str) -> str:
@@ -1323,6 +1357,18 @@ def scan_one(username: str, site: Site, client) -> Result:
     req_site = replace(site, data=site.data.replace("{u}", target)) if site.data else site
     resp = client.request(req_site, url)
     status, evidence, conf = detect(site, resp)
+    if (site.recheck_title and status == NOT_FOUND
+            and evidence.startswith("title:")):
+        # Some SPAs briefly serve a generic shell for a real profile.
+        time.sleep(0.3 + random.random() * 0.3)
+        second = client.request(req_site, url)
+        status2, evidence2, conf2 = detect(site, second)
+        if status2 == FOUND:
+            status, evidence, conf = status2, evidence2 + " [recheck]", conf2
+        elif status2 == UNKNOWN:
+            status, evidence, conf = UNKNOWN, evidence2 + " [recheck]", conf2
+        else:
+            evidence += " [recheck]"
     display_tpl = DISPLAY_URLS.get(site.name)
     display_url = (display_tpl.replace("{u}", quoted)
                    if display_tpl else (resp.url or url))

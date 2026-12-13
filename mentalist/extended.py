@@ -1662,16 +1662,6 @@ def build_sites(S):
             test_missing='zzq9nope7t2',
         ),
         S(
-            'Twitter',
-            'https://x.com/{u}',
-            'social',
-            nf_status=[404],
-            confidence='medium',
-            note='extended catalog; probed 2026-12-13',
-            test_found='blue',
-            test_missing='zzq9nope7t2',
-        ),
-        S(
             'Wykop',
             'https://www.wykop.pl/ludzie/{u}',
             'social',

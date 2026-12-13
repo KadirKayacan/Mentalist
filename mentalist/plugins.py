@@ -112,7 +112,8 @@ def _build_site(entry: dict, source: Path) -> tuple[core.Site, str | None]:
                 kwargs[key] = int(value) if key == "nf_max_len" else float(value)
             except (TypeError, ValueError) as exc:
                 _fail(source, f"'{key}' must be a number", exc)
-        elif key in ("lowercase", "generic_found", "third_party", "experimental"):
+        elif key in ("lowercase", "generic_found", "recheck_title",
+                     "third_party", "experimental"):
             kwargs[key] = bool(value)
         else:
             kwargs[key] = value

@@ -56,6 +56,23 @@ class StatusRules(unittest.TestCase):
         self.assertEqual(u.detect(site("github"), r)[0], u.ERROR)
 
 
+class RecheckTests(unittest.TestCase):
+    def test_title_not_found_is_rechecked(self):
+        calls = []
+
+        class Client:
+            def request(self, site, url):
+                calls.append(url)
+                if len(calls) == 1:
+                    return resp(200, "", "Twitch", url)
+                return resp(200, "", "kadirkayacan - Twitch", url)
+
+        result = u.scan_one("kadirkayacan", site("twitch"), Client())
+        self.assertEqual(result.status, u.FOUND)
+        self.assertIn("[recheck]", result.evidence)
+        self.assertEqual(len(calls), 2)
+
+
 class AntiBot(unittest.TestCase):
     def test_cloudflare_403_is_unknown(self):
         st, _, _ = u.detect(site("github"), resp(
@@ -182,6 +199,55 @@ class MarkerRules(unittest.TestCase):
                     "https://www.pinterest.com/kadirkayacan/")
         self.assertEqual(u.detect(site("pinterest"), soft)[0], u.NOT_FOUND)
         self.assertEqual(u.detect(site("pinterest"), real)[0], u.FOUND)
+
+    def test_picsart_api(self):
+        soft = resp(200, '{"status":"error","reason":"user_not_found",'
+                    '"message":"User not found"}', "",
+                    "https://api.picsart.com/users/show/x.json")
+        real = resp(200, '{"status":"success","id":1,"username":"adam"}', "",
+                    "https://api.picsart.com/users/show/adam.json")
+        self.assertEqual(u.detect(site("picsart"), soft)[0], u.NOT_FOUND)
+        self.assertEqual(u.detect(site("picsart"), real)[0], u.FOUND)
+
+    def test_gist_and_twitchtracker_status(self):
+        self.assertEqual(u.detect(site("github gist"), resp(
+            404, "Not Found", "", "https://gist.github.com/x"))[0],
+            u.NOT_FOUND)
+        self.assertEqual(u.detect(site("github gist"), resp(
+            200, "{}", "", "https://gist.github.com/torvalds"))[0], u.FOUND)
+        self.assertEqual(u.detect(site("twitchtracker"), resp(
+            404, "404 Page Not Found", "", "https://twitchtracker.com/x"))[0],
+            u.NOT_FOUND)
+        self.assertEqual(u.detect(site("twitchtracker"), resp(
+            200, "stats", "x - Streamer Overview",
+            "https://twitchtracker.com/x"))[0], u.FOUND)
+
+    def test_smule_and_academia_readers(self):
+        smule = site("smule")
+        self.assertEqual(u.detect(smule, resp(
+            200, "", "smule's on Smule | Smule Social Singing Karaoke app",
+            "https://r.jina.ai/https://www.smule.com/smule"))[0], u.FOUND)
+        self.assertEqual(u.detect(smule, resp(
+            200, "", "Smule | Page Not Found (404)",
+            "https://r.jina.ai/https://www.smule.com/x"))[0], u.NOT_FOUND)
+        academia = site("academia.edu")
+        self.assertEqual(u.detect(academia, resp(
+            200, "", "Aca Demia - Profile on Academia.edu",
+            "https://r.jina.ai/https://independent.academia.edu/academia"))[0],
+            u.FOUND)
+        self.assertEqual(u.detect(academia, resp(
+            200, "", "Oops! It looks like you're in the wrong aisle.",
+            "https://r.jina.ai/https://independent.academia.edu/x"))[0],
+            u.NOT_FOUND)
+        self.assertEqual(u.detect(academia, resp(
+            200, "", "Just a moment...",
+            "https://r.jina.ai/https://independent.academia.edu/x"))[0],
+            u.UNKNOWN)
+
+    def test_reader_title_is_extracted(self):
+        from mentalist.core import _title
+        self.assertEqual(_title("Title: Hello | Site\n\nBody"), "Hello | Site")
+        self.assertEqual(_title("<title>HTML</title>"), "HTML")
 
     def test_younow_api(self):
         none = resp(200, '{"errorCode":102,"errorMsg":"No users found"}', "",
