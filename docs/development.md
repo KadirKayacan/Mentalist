@@ -168,7 +168,7 @@ The release is GitHub-only; no PyPI credentials or environments are required.
 After a GitHub release (the sdist is attached as an asset), generate the formula:
 
 ```bash
-python -m mentalist.homebrew 2.17.0 --github-release \
+python -m mentalist.homebrew 2.18.0 --github-release \
   --output packaging/homebrew/mentalist.rb
 ```
 

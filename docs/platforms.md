@@ -1,6 +1,6 @@
 # Platforms
 
-**514 curated platforms** (232 curated + 182 extended + 100 promoted forums) plus a **10,699-site
+**514 standard platforms** (232 curated + 182 extended + 100 promoted forums) plus 2 browser-only sites plus a **10,699-site
 Maigret-derived full catalog** (`--full`, 11,113 total) and runtime plugin packs.
 See the full list with:
 
@@ -52,6 +52,11 @@ without `{u}` fail with a clear error. A plugin cannot silently shadow a
 built-in site.
 
 See [Configuration](configuration.md) for plugin directories.
+
+## Browser-only sites
+
+Instagram and Trakt are excluded unless `--browser` is used. They require the
+optional Playwright backend (and usually cookies). See [Browser mode](browser.md).
 
 ## Standard promotion
 

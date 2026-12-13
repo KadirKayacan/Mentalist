@@ -92,6 +92,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--correlate", action="store_true",
                    help="compare public profile metadata for possible links "
                         "(not identity proof)")
+    p.add_argument("--browser", action="store_true",
+                   help="use optional Playwright for browser-only sites "
+                        "(Instagram, Trakt)")
+    p.add_argument("--cookies", metavar="PATH",
+                   help="read-only JSON or Netscape cookies for --browser")
+    p.add_argument("--headed", action="store_true",
+                   help="show the browser window (debugging)")
     p.add_argument("--intel", metavar="DIR",
                    help="write an OSINT case bundle (graph, Markdown, "
                         "Maltego CSV and JSON)")
@@ -264,7 +271,8 @@ def parse_args(argv):
         delay=cfg["delay"], backend=cfg["backend"], proxy=cfg["proxy"],
         proxy_file=cfg["proxy_file"], control=cfg["control"],
         strict=cfg["strict"], full=cfg["full"],
-        correlate=cfg["correlate"],
+        correlate=cfg["correlate"], browser=cfg["browser"],
+        cookies=cfg["cookies"], headed=cfg["headed"],
         cache_ttl=cfg["cache_ttl"], circuit_breaker=cfg["circuit_breaker"],
         adaptive=cfg["adaptive"], per_host_limit=cfg["per_host_limit"],
         processes=cfg["processes"],
@@ -298,6 +306,9 @@ def parse_args(argv):
         args.correlate = True
     if args.sign_key and not (args.manifest or args.intel):
         die("--sign-key requires --manifest or --intel")
+    if args.cookies and not args.browser:
+        die("--cookies requires --browser")
+
     if args.full:
         from .catalog import load_full_catalog
         try:
@@ -1004,10 +1015,14 @@ def main(argv=None):
         from .server import run_server
         return run_server(args, paint)
 
-    client = core.HybridClient(
-        timeout=args.timeout, retries=args.retries, proxy=args.proxy,
-        min_host_interval=args.delay, backend=args.backend,
-        circuit_enabled=args.circuit_breaker, adaptive=args.adaptive)
+    try:
+        client = core.HybridClient(
+            timeout=args.timeout, retries=args.retries, proxy=args.proxy,
+            min_host_interval=args.delay, backend=args.backend,
+            circuit_enabled=args.circuit_breaker, adaptive=args.adaptive,
+            browser=args.browser, cookies=args.cookies, headed=args.headed)
+    except RuntimeError as exc:
+        die(str(exc))
 
     cache = Cache(path=args.cache_path, ttl=args.cache_ttl,
                   enabled=(not args.no_cache) or args.clear_cache)

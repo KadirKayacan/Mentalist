@@ -28,6 +28,9 @@ DEFAULTS: dict = {
     "strict": True,
     "full": False,
     "correlate": False,
+    "browser": False,
+    "cookies": None,
+    "headed": False,
     "cache": True,
     "cache_ttl": 21600,
     "cache_path": None,
@@ -165,7 +168,10 @@ backend = "auto"          # auto | urllib | curl | httpx
 control = "auto"          # auto | all | off
 strict = true             # verify every FOUND (control + second request)
 full = false              # load the 11k Maigret-derived catalog (--full)
-correlate = false         # compare public profile metadata for possible links
+correlate = false         # compare public profile metadata
+browser = false           # optional Playwright backend for login-walled sites
+# cookies = "~/cookies.json"  # read-only JSON or Netscape cookies.txt
+headed = false            # show the browser window (debugging) for possible links
 cache = true
 cache_ttl = 21600         # seconds
 # cache_path = "~/.cache/mentalist/cache.db"

@@ -109,6 +109,8 @@ mentalist torvalds --obsidian c.md  # Obsidian case note
 mentalist torvalds --maltego m.csv  # Maltego entities/links
 mentalist torvalds --manifest evidence.json --sign-key 0xKEYID
 mentalist --site-health --health-json health.json --health-html health.html
+mentalist USER --browser -s instagram
+mentalist USER --browser --cookies cookies.txt -s instagram,trakt
 ```
 
 Strict verification is on by default: every FOUND result is control-probed and

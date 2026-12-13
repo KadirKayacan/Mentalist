@@ -37,6 +37,7 @@ nav:
   - Configuration: configuration.md
   - Platforms: platforms.md
   - Trust & evidence: trust.md
+  - Browser mode: browser.md
   - OSINT exports: osint.md
   - Benchmark: benchmark.md
   - History & reports: history.md

@@ -11,8 +11,8 @@ Sherlock/maigret, but never guesses from a single HTTP status code: every site
 carries a detection rule written by measuring real behaviour. When it cannot be
 sure, it returns **UNKNOWN** — it never produces a wrong "found / not found".
 
-**514 curated platforms** (232 curated + 182 extended + 100 promoted forums)
-plus an optional **11,113-site full catalog** (`--full`, derived from Maigret). By default only platforms with an
+**514 standard platforms** + **2 browser-only** (Instagram, Trakt) plus an
+optional **11,113-site full catalog** (`--full`, derived from Maigret). By default only platforms with an
 **existing account** are shown; use `--all` to see every result.
 
 Security platforms, LinkedIn, TikTok, Threads, Facebook, Spotify, Behance,
@@ -25,7 +25,7 @@ available it is used automatically as a fallback HTTP engine.
 ```
 $ ./mentalist.py torvalds
 
-  mentalist 2.17.0  ·  514 sites  ·  2026-12-13 16:30
+  mentalist 2.18.0  ·  514 sites  ·  2026-12-13 16:30
 
   torvalds  ·  79 found  ·  514 sites checked
 
@@ -77,13 +77,15 @@ time.
 
 ## Features
 
-* 514 curated platforms (232 curated + 182 extended + 100 promoted)
+* 514 standard platforms + 2 browser-only (Instagram, Trakt)
 * Optional **full catalog**: 11,113 sites with `--full`
 * Optional **OSINT correlation** (`--correlate`): shared avatars, links and bios
 * **OSINT case bundle** (`--intel DIR`): graph, Obsidian note, Maltego CSV, JSON
 * **Evidence manifests** (`--manifest`): body/title hashes, timestamps and
   manifest SHA-256; optional GPG signing with `--sign-key`
 * **Site health** (`--site-health`): live PASS/FAIL/SKIP report per site
+* **Optional browser mode** (`--browser`): Playwright + cookies for Instagram
+  and Trakt
 * **Benchmark harness** vs Sherlock and Maigret (`tools/benchmark.py`)
 * **FOUND-only output by default**; `--all` shows everything
 * `FOUND` / `NOT_FOUND` / `UNKNOWN` / `ERROR` / `SKIPPED` states
@@ -130,7 +132,7 @@ time.
 ```bash
 pipx install git+https://github.com/KadirKayacan/Mentalist.git
 # or pin a release:
-pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.17.0"
+pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.18.0"
 mentalist --version
 ```
 
@@ -138,7 +140,7 @@ Every release attaches a wheel and an sdist to GitHub Releases:
 
 ```bash
 python3 -m pip install \
-  https://github.com/KadirKayacan/Mentalist/releases/download/v2.17.0/mentalist-2.17.0-py3-none-any.whl
+  https://github.com/KadirKayacan/Mentalist/releases/download/v2.18.0/mentalist-2.18.0-py3-none-any.whl
 ```
 
 ### From source
@@ -179,7 +181,7 @@ brew install <tap>/mentalist
 Generate a formula locally:
 
 ```bash
-python -m mentalist.homebrew 2.17.0 --github-release --output mentalist.rb
+python -m mentalist.homebrew 2.18.0 --github-release --output mentalist.rb
 brew install --build-from-source ./mentalist.rb
 ```
 
@@ -188,6 +190,10 @@ brew install --build-from-source ./mentalist.rb
 ```bash
 # one username, curated catalog (only found accounts are shown)
 ./mentalist.py torvalds
+
+# optional browser mode for login/JS-walled sites
+./mentalist.py USER --browser -s instagram
+./mentalist.py USER --browser --cookies cookies.txt -s instagram,trakt
 
 # maximum coverage: 11,113 sites (takes several minutes)
 ./mentalist.py --full torvalds
@@ -692,7 +698,8 @@ complete catalog).
 |---|---:|
 | Sherlock | 481 |
 | Maigret | 11,071 raw / 10,335 active |
-| **Mentalist curated** | **514** |
+| **Mentalist standard** | **514** |
+| **Mentalist browser-only** | **2** (Instagram, Trakt) |
 | **Mentalist `--full`** | **11,113 (10,699 Maigret pack + 514 standard; 100 overlap)** |
 
 `--full` includes Maigret's disabled entries and skips adult/piracy entries; its
@@ -884,6 +891,20 @@ with `--graph`, `--obsidian` and `--maltego`.
 **Correlations are not identity proof.** They are leads for manual review. See
 [OSINT exports](docs/osint.md).
 
+## Browser mode (optional)
+
+`--browser` enables a Playwright backend for browser-only sites:
+
+```bash
+pip install "mentalist[browser] @ git+https://github.com/KadirKayacan/Mentalist.git"
+playwright install chromium
+mentalist USER --browser --cookies ~/cookies.txt -s instagram,trakt
+```
+
+Cookies are read-only, never logged or stored. Login walls and Cloudflare
+challenges still return `UNKNOWN`; strict verification still applies. See
+[Browser mode](docs/browser.md).
+
 ## Trust: evidence, health and signed reports
 
 `--manifest` records the status, evidence, final URL, page title, SHA-256 of the
@@ -911,7 +932,7 @@ Full methodology and per-user tables: [Benchmark](https://github.com/KadirKayaca
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v   # 145 offline tests
+python3 -m unittest discover -s tests -v   # 151 offline tests
 python3 -m mentalist --selftest              # live rule test (needs network)
 python3 -m mentalist --doctor
 python3 -m ruff check .
@@ -934,6 +955,7 @@ Package layout:
 * `mentalist/catalog.py` — lazy loader for the 11k full catalog
 * `mentalist/correlate.py` — public-metadata correlation
 * `mentalist/intel.py` — graph, Obsidian and Maltego case exports
+* `mentalist/http_browser.py` — optional Playwright backend and cookie loader
 * `mentalist/standard_plus.py` — 100 promoted Discourse forums
 * `mentalist/data/maigret.json.gz` — generated Maigret-derived pack
 * `mentalist/mcp.py` — MCP (stdio) server

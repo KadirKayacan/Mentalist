@@ -501,7 +501,7 @@ def _main(stdscr, ctx: ServerContext, args):
 
     state = TuiState()
     state.categories = [""] + sorted(
-        {s.category for s in core.SITES if not s.experimental})
+        {s.category for s in core.SITES if not s.experimental and not s.browser_only})
     state.history = ctx.history.list_scans(limit=50)
     state.status = "Ready. Type a username and press Enter."
 

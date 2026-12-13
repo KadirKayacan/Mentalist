@@ -28,6 +28,9 @@ control = "auto"          # auto | all | off
 strict = true             # verify every FOUND (control + second request)
 full = false              # load the 11k Maigret-derived catalog
 correlate = false         # compare public profile metadata
+browser = false           # optional Playwright backend
+# cookies = "~/cookies.json"
+headed = false
 adaptive = true           # increase per-host delay after blocks
 per_host_limit = 2        # max concurrent requests per host
 processes = 1             # multi-process scanning (1 = off)

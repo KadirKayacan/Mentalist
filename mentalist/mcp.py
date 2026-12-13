@@ -226,7 +226,7 @@ class McpServer:
 
     def _list_sites(self, args):
         category = args.get("category")
-        sites = [s for s in core.SITES if not s.experimental]
+        sites = [s for s in core.SITES if not s.experimental and not s.browser_only]
         if category:
             cats = {c.strip().lower() for c in str(category).split(",")}
             sites = [s for s in sites if s.category.lower() in cats]

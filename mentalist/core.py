@@ -134,6 +134,8 @@ class Site:
     recheck_title: bool = False  # retry a title-based NOT_FOUND once
     recheck_unknown: bool = False  # retry a third-party UNKNOWN a few times
     third_party: bool = False
+    browser: bool = False       # prefer the optional Playwright backend
+    browser_only: bool = False  # exclude unless --browser is enabled
     experimental: bool = False
     note: str = ""
     test_found: str | None = None
@@ -761,6 +763,21 @@ SITES = [
       third_party=True,
       confidence="medium", timeout=35.0, note="via r.jina.ai reader",
       test_found="zuck", test_missing="zzq9nope7t2xyz"),
+    S("Instagram", "https://www.instagram.com/{u}/", "social",
+      browser=True, browser_only=True,
+      found_title=(r"Instagram photos and videos",),
+      nf_title=(r"Page not found|Page Not Found|Profile isn't available",),
+      nf_body=(r"Sorry, this page isn't available|"
+               r"Profile isn't available|The link may be broken",),
+      generic_found=False, confidence="medium",
+      note="requires --browser + authenticated cookies; login wall => UNKNOWN",
+      test_found="instagram", test_missing="zzq9nope7t2"),
+    S("Trakt", "https://trakt.tv/users/{u}", "video",
+      browser=True, browser_only=True,
+      nf_status=(404,), nf_title=(r"Page Not Found|Not Found",),
+      confidence="medium",
+      note="requires --browser + cookies (Cloudflare); challenge => UNKNOWN",
+      test_found="justin", test_missing="zzq9nope7t2"),
     S("Facebook", "https://r.jina.ai/https://www.facebook.com/{u}", "social",
       found_body=(r"Title:\s*(?!\s*(?:Log into Facebook|Just a moment|"
                    r"Attention Required|Page Not Found|Oops|404))[^\n]{2,}",),
@@ -1148,7 +1165,8 @@ class HybridClient:
 
     def __init__(self, timeout=12.0, retries=1, proxy=None,
                  min_host_interval=0.30, backend="auto",
-                 circuit_threshold=4, circuit_enabled=True, adaptive=True):
+                 circuit_threshold=4, circuit_enabled=True, adaptive=True,
+                 browser=False, cookies=None, headed=False):
         self.backend = backend
         self.primary = HttpClient(timeout=timeout, retries=retries, proxy=proxy,
                                   min_host_interval=min_host_interval,
@@ -1166,6 +1184,12 @@ class HybridClient:
                 raise RuntimeError(
                     "the httpx backend requires: pip install 'httpx[http2]'"
                 ) from exc
+        self.browser_backend = None
+        if browser:
+            from .http_browser import BrowserBackend
+            self.browser_backend = BrowserBackend(
+                timeout=timeout, proxy=proxy, cookies_path=cookies,
+                headed=headed)
         self.circuit_threshold = circuit_threshold
         self.circuit_enabled = circuit_enabled
         self._lock = threading.Lock()
@@ -1193,6 +1217,12 @@ class HybridClient:
 
     def request(self, site: Site, url: str) -> Response:
         host = self._host(url)
+        if site.browser and self.browser_backend is not None:
+            browsed = self.browser_backend.request(site, url)
+            if not browsed.error:
+                return browsed
+            if site.browser_only:
+                return browsed
         if self.circuit_enabled and host in self._open:
             return Response(error=f"circuit open for {host}",
                             elapsed=0.0)
@@ -1234,6 +1264,8 @@ class HybridClient:
     def close(self):
         if self.httpx is not None:
             self.httpx.close()
+        if self.browser_backend is not None:
+            self.browser_backend.close()
 
 
 # --------------------------------------------------------------------------
@@ -1492,7 +1524,10 @@ def _site_tokens(text: str) -> list[str]:
 
 
 def select_sites(args) -> list[Site]:
+    browser = bool(getattr(args, "browser", False))
     sites = [s for s in SITES if args.experimental or not s.experimental]
+    if not browser:
+        sites = [s for s in sites if not s.browser_only]
     if args.sites:
         wanted, unknown = [], []
         for tok in _site_tokens(args.sites):
@@ -1500,6 +1535,11 @@ def select_sites(args) -> list[Site]:
             (wanted.append(site) if site else unknown.append(tok))
         if unknown:
             die(f"unknown site(s): {', '.join(unknown)}  (see --list-sites)")
+        if not browser:
+            blocked = [s.name for s in wanted if s.browser_only]
+            if blocked:
+                die(f"{', '.join(blocked)} require --browser (and cookies "
+                    "for login-walled sites)")
         seen, out = set(), []
         for s in wanted:
             if s.name not in seen:
@@ -2008,9 +2048,16 @@ def cmd_list_sites(args, paint):
 
 def cmd_selftest(args, paint):
     sites = [s for s in select_sites(args) if s.test_found and s.test_missing]
-    client = HybridClient(timeout=args.timeout, retries=args.retries,
-                          proxy=args.proxy, min_host_interval=args.delay,
-                          backend=args.backend)
+    try:
+        client = HybridClient(timeout=args.timeout, retries=args.retries,
+                              proxy=args.proxy, min_host_interval=args.delay,
+                              backend=args.backend,
+                              browser=getattr(args, "browser", False),
+                              cookies=getattr(args, "cookies", None),
+                              headed=getattr(args, "headed", False))
+    except RuntimeError as exc:
+        print(f"mentalist: {exc}", file=sys.stderr)
+        return 2
     print(paint(f" mentalist self-test — {len(sites)} sites "
                 f"(existing vs. random non-existing username)\n", "1;36"))
     tasks = []
@@ -2069,9 +2116,16 @@ def cmd_site_health(args, paint) -> int:
     if not sites:
         print(paint("  no sites with test values selected", "33"))
         return 0
-    client = HybridClient(timeout=args.timeout, retries=args.retries,
-                          proxy=args.proxy, min_host_interval=args.delay,
-                          backend=args.backend)
+    try:
+        client = HybridClient(timeout=args.timeout, retries=args.retries,
+                              proxy=args.proxy, min_host_interval=args.delay,
+                              backend=args.backend,
+                              browser=getattr(args, "browser", False),
+                              cookies=getattr(args, "cookies", None),
+                              headed=getattr(args, "headed", False))
+    except RuntimeError as exc:
+        print(f"mentalist: {exc}", file=sys.stderr)
+        return 2
     tasks = []
     for site in sites:
         tasks.append((site, site.test_found, FOUND))

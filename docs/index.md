@@ -1,6 +1,6 @@
 # Mentalist
 
-**Mentalist** is a **verified username availability checker** across 514 platforms. Built for
+**Mentalist** is a **verified username availability checker** across 514 platforms + 2 browser-only sites. Built for
 people who would rather see `UNKNOWN` than a wrong answer.
 
 ```bash
@@ -11,7 +11,7 @@ mentalist --full torvalds
 ```
 
 ```
-  mentalist 2.17.0  ·  514 sites
+  mentalist 2.18.0  ·  514 sites
 
   torvalds  ·  79 found  ·  514 sites checked
 

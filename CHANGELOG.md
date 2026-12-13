@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.18.0
+
+### Added
+
+- **Optional Playwright browser backend** (`--browser`) for JavaScript/login
+  sites, with read-only cookie loading (`--cookies`, JSON or Netscape format)
+  and `--headed` debugging.
+- **Instagram** and **Trakt** as browser-only sites. Instagram works for public
+  profiles without cookies; Trakt generally needs a cookie export to pass
+  Cloudflare. Login/challenge pages remain `UNKNOWN`.
+- Browser-only sites are excluded from the default selection; `--browser`
+  includes them (514 standard + 2 browser-only).
+- `browser`, `cookies` and `headed` configuration keys; `browser` extra in
+  `pyproject.toml`.
+- Cookbook: `docs/browser.md`; cookie/selection/rule tests (151 total).
+
+## 2.17.0
 ## 2.17.0
 
 ### Added

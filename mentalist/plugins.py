@@ -113,7 +113,8 @@ def _build_site(entry: dict, source: Path) -> tuple[core.Site, str | None]:
             except (TypeError, ValueError) as exc:
                 _fail(source, f"'{key}' must be a number", exc)
         elif key in ("lowercase", "generic_found", "recheck_title",
-                     "recheck_unknown", "third_party", "experimental"):
+                     "recheck_unknown", "third_party", "browser",
+                     "browser_only", "experimental"):
             kwargs[key] = bool(value)
         else:
             kwargs[key] = value
