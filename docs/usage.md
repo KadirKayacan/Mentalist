@@ -64,6 +64,12 @@ the curated catalog. It takes several minutes; combine it with `--deadline` or
 `--per-host-limit` on slow networks. Rules are low/medium confidence, so strict
 verification (the default) is strongly recommended.
 
+## Correlation
+
+`--correlate` compares public profile titles, bios, avatars and external links
+among FOUND accounts. It reports **possible** links with the matching signals,
+never an identity confirmation.
+
 ## Scan control
 
 ```bash
@@ -93,6 +99,7 @@ mentalist torvalds --verify          # second request for every FOUND result
 mentalist torvalds --control all     # control-probe every FOUND result
 mentalist torvalds --no-strict       # skip the default strict verification
 mentalist --full torvalds            # scan 11,113 sites (slow)
+mentalist torvalds --correlate      # compare public profile metadata
 ```
 
 Strict verification is on by default: every FOUND result is control-probed and

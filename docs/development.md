@@ -75,6 +75,18 @@ The pack is loaded lazily by `mentalist/catalog.py` only when `--full` is used.
 It is validated by `tests/test_full_catalog.py` (count, uniqueness, URL shapes).
 Maigret and Sherlock data attribution is in `THIRD_PARTY_NOTICES.md`.
 
+## Correlation and benchmark
+
+```bash
+python -m mentalist USER --correlate
+python tools/benchmark.py --truth benchmark/truth.json --timeout 300
+python tools/promote_maigret.py --count 100
+```
+
+`tools/benchmark.py` runs Mentalist, Sherlock and Maigret and writes
+`benchmark/results.md`/`.json`. `tools/promote_maigret.py` regenerates
+`mentalist/standard_plus.py`.
+
 ## Docs
 
 ```bash
@@ -114,6 +126,18 @@ The pack is loaded lazily by `mentalist/catalog.py` only when `--full` is used.
 It is validated by `tests/test_full_catalog.py` (count, uniqueness, URL shapes).
 Maigret and Sherlock data attribution is in `THIRD_PARTY_NOTICES.md`.
 
+## Correlation and benchmark
+
+```bash
+python -m mentalist USER --correlate
+python tools/benchmark.py --truth benchmark/truth.json --timeout 300
+python tools/promote_maigret.py --count 100
+```
+
+`tools/benchmark.py` runs Mentalist, Sherlock and Maigret and writes
+`benchmark/results.md`/`.json`. `tools/promote_maigret.py` regenerates
+`mentalist/standard_plus.py`.
+
 ## Docs deployment
 
 `.github/workflows/docs.yml` builds the site with `mkdocs build --strict` and
@@ -136,7 +160,7 @@ The release is GitHub-only; no PyPI credentials or environments are required.
 After a GitHub release (the sdist is attached as an asset), generate the formula:
 
 ```bash
-python -m mentalist.homebrew 2.14.1 --github-release \
+python -m mentalist.homebrew 2.15.0 --github-release \
   --output packaging/homebrew/mentalist.rb
 ```
 

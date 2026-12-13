@@ -88,7 +88,10 @@ def build_parser() -> argparse.ArgumentParser:
                         "request (default: on)")
     p.add_argument("--full", "--all-sites", dest="full", action="store_true",
                    help="load the full 11k Maigret-derived catalog "
-                        "(slow; default: curated 414)")
+                        "(slow; default: curated catalog)")
+    p.add_argument("--correlate", action="store_true",
+                   help="compare public profile metadata for possible links "
+                        "(not identity proof)")
 
     p.add_argument("--json", metavar="PATH", help="write full results as JSON")
     p.add_argument("--csv", metavar="PATH", help="write results as CSV")
@@ -240,6 +243,7 @@ def parse_args(argv):
         delay=cfg["delay"], backend=cfg["backend"], proxy=cfg["proxy"],
         proxy_file=cfg["proxy_file"], control=cfg["control"],
         strict=cfg["strict"], full=cfg["full"],
+        correlate=cfg["correlate"],
         cache_ttl=cfg["cache_ttl"], circuit_breaker=cfg["circuit_breaker"],
         adaptive=cfg["adaptive"], per_host_limit=cfg["per_host_limit"],
         processes=cfg["processes"],
@@ -750,6 +754,11 @@ def _process_user(username, sites, client, cache, history, args, paint, tty,
         _verify_found(results, client, args, cache)
     if args.strict:
         _strict_filter(results, cache)
+    correlations = []
+    if args.correlate and any(r.status == core.FOUND for r in results):
+        from . import correlate
+        metas = correlate.collect_metadata(client, results, args.threads)
+        correlations = correlate.correlate_profiles(metas)
     ordered = sorted(results, key=lambda r: sites.index(r.site))
 
     scan_id = None
@@ -769,6 +778,10 @@ def _process_user(username, sites, client, cache, history, args, paint, tty,
                 print(f"{username}\t{r.site.name}\t{r.url}")
     else:
         core.print_user_block(username, ordered, args, paint)
+        if correlations:
+            from . import correlate
+            print(paint("\n  Possible account links (not identity proof)", "1;36"))
+            print(correlate.render_correlations(correlations))
         if diff is not None:
             _print_diff(diff, paint)
         elif first_scan:

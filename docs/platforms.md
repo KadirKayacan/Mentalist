@@ -1,6 +1,6 @@
 # Platforms
 
-**414 curated platforms** (232 curated + 182 extended) plus a **10,699-site
+**514 curated platforms** (232 curated + 182 extended + 100 promoted forums) plus a **10,699-site
 Maigret-derived full catalog** (`--full`, 11,113 total) and runtime plugin packs.
 See the full list with:
 
@@ -14,13 +14,13 @@ mentalist --full --list-sites     # 11,113 sites
 
 | Category | Count | Examples |
 |---|---|---|
-| coding | 88 | GitHub, GitLab, Codeberg, Docker Hub, Hugging Face, Devpost, language forums |
-| social | 64 | Telegram, Bluesky, Mastodon, TikTok, Threads, Facebook, X, Pinterest, Ekşi Sözlük, Weibo |
-| writing | 43 | Medium, Substack, WordPress, Goodreads, StoryGraph, Naver Blog, Hatena |
-| design | 28 | DeviantArt, Dribbble, Figma, Behance, VSCO, Cargo |
-| gaming | 26 | Steam, Chess.com, Lichess, osu!, Speedrun.com, GOG, Minecraft |
-| security | 20 | TryHackMe, HackerOne, Bugcrowd, CyberDefenders, Infosec Exchange, Privacy Guides |
-| music | 21 | SoundCloud, Bandcamp, Last.fm, Spotify, Mixcloud, Podbean |
+| coding | 137 | GitHub, GitLab, Codeberg, Docker Hub, Hugging Face, Devpost, language forums |
+| social | 103 | Telegram, Bluesky, Mastodon, TikTok, Threads, Facebook, X, Pinterest, Ekşi Sözlük, Weibo |
+| writing | 44 | Medium, Substack, WordPress, Goodreads, StoryGraph, Naver Blog, Hatena |
+| design | 30 | DeviantArt, Dribbble, Figma, Behance, VSCO, Cargo |
+| gaming | 30 | Steam, Chess.com, Lichess, osu!, Speedrun.com, GOG, Minecraft |
+| security | 23 | TryHackMe, HackerOne, Bugcrowd, CyberDefenders, Infosec Exchange, Privacy Guides |
+| music | 23 | SoundCloud, Bandcamp, Last.fm, Spotify, Mixcloud, Podbean |
 | video | 12 | YouTube, Twitch, Rumble, Dailymotion, Vimeo, PeerTube |
 | other | 112 | LinkedIn, Patreon, Gumroad, Calendly, Wikipedia family, Kickstarter |
 
@@ -52,6 +52,12 @@ without `{u}` fail with a clear error. A plugin cannot silently shadow a
 built-in site.
 
 See [Configuration](configuration.md) for plugin directories.
+
+## Standard promotion
+
+The 100 promoted Discourse forums are generated from Maigret's engine rules by
+`tools/promote_maigret.py`; they use the standard generator and not-found
+markers, with strict verification still enabled.
 
 ## Full catalog
 

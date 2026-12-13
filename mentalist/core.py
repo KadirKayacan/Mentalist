@@ -45,6 +45,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field, replace
 
 from .extended import build_sites as _build_extended_sites
+from .standard_plus import build_sites as _build_standard_plus
 
 from . import __version__ as VERSION
 MAX_BODY = 1_500_000
@@ -566,7 +567,7 @@ SITES = [
       nf_title=(r"wrong aisle|Page Not Found",),
       nf_body=(r"Error:\s*404",), generic_found=False,
       user_pattern=r"^[a-z0-9][a-z0-9-]{0,62}$", lowercase=True,
-      confidence="high", third_party=True,
+      confidence="high", third_party=True, recheck_unknown=True,
       note="via r.jina.ai reader (Cloudflare); may return UNKNOWN",
       test_found="academia", test_missing="zzq9nope7t2"),
     S("Infosec Exchange", "https://infosec.exchange/@{u}", "security",
@@ -822,6 +823,7 @@ SITES = [
 ]
 
 SITES.extend(_build_extended_sites(S))
+SITES.extend(_build_standard_plus(S))
 
 SITE_BY_NAME = {s.name.lower(): s for s in SITES}
 PLUGIN_SITES: set[str] = set()

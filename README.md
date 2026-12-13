@@ -10,8 +10,8 @@ Sherlock/maigret, but never guesses from a single HTTP status code: every site
 carries a detection rule written by measuring real behaviour. When it cannot be
 sure, it returns **UNKNOWN** — it never produces a wrong "found / not found".
 
-**414 curated platforms** plus an optional **11,113-site full catalog**
-(`--full`, derived from Maigret). By default only platforms with an
+**514 curated platforms** (232 curated + 182 extended + 100 promoted forums)
+plus an optional **11,113-site full catalog** (`--full`, derived from Maigret). By default only platforms with an
 **existing account** are shown; use `--all` to see every result.
 
 Security platforms, LinkedIn, TikTok, Threads, Facebook, Spotify, Behance,
@@ -24,9 +24,9 @@ available it is used automatically as a fallback HTTP engine.
 ```
 $ ./mentalist.py torvalds
 
-  mentalist 2.14.1  ·  414 sites  ·  2026-12-13 16:30
+  mentalist 2.15.0  ·  514 sites  ·  2026-12-13 16:30
 
-  torvalds  ·  77 found  ·  414 sites checked
+  torvalds  ·  79 found  ·  514 sites checked
 
   ┌──────────────┬──────────┬──────────────────────────────────────────────────┐
   │ SITE         │ CATEGORY │ URL                                              │
@@ -38,11 +38,11 @@ $ ./mentalist.py torvalds
   │ Letterboxd   │ other    │ https://letterboxd.com/torvalds/                 │
   └──────────────┴──────────┴──────────────────────────────────────────────────┘
 
-  + 316 not found · 21 unknown hidden   (--all to show every site)
+  + 413 not found · 22 unknown hidden   (--all to show every site)
 
   ┌─ Summary ─────────────────────────────────────────────────┐
-  │  ✔ 77 found   ✘ 316 not found   ? 21 unknown              │
-  │  414 sites · 414 checks · 45.8s · 10 threads · 9.0 req/s  │
+  │  ✔ 79 found   ✘ 413 not found   ? 22 unknown              │
+  │  514 sites · 514 checks · 50.2s · 10 threads · 10.2 req/s │
   └───────────────────────────────────────────────────────────┘
 ```
 
@@ -76,8 +76,10 @@ time.
 
 ## Features
 
-* 414 curated platforms (232 curated + 182 extended)
+* 514 curated platforms (232 curated + 182 extended + 100 promoted)
 * Optional **full catalog**: 11,113 sites with `--full`
+* Optional **OSINT correlation** (`--correlate`): shared avatars, links and bios
+* **Benchmark harness** vs Sherlock and Maigret (`tools/benchmark.py`)
 * **FOUND-only output by default**; `--all` shows everything
 * `FOUND` / `NOT_FOUND` / `UNKNOWN` / `ERROR` / `SKIPPED` states
 * Boxed table, colours, clickable URLs (OSC-8), live progress
@@ -123,7 +125,7 @@ time.
 ```bash
 pipx install git+https://github.com/KadirKayacan/Mentalist.git
 # or pin a release:
-pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.14.1"
+pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.15.0"
 mentalist --version
 ```
 
@@ -131,7 +133,7 @@ Every release attaches a wheel and an sdist to GitHub Releases:
 
 ```bash
 python3 -m pip install \
-  https://github.com/KadirKayacan/Mentalist/releases/download/v2.14.1/mentalist-2.14.1-py3-none-any.whl
+  https://github.com/KadirKayacan/Mentalist/releases/download/v2.15.0/mentalist-2.15.0-py3-none-any.whl
 ```
 
 ### From source
@@ -172,7 +174,7 @@ brew install <tap>/mentalist
 Generate a formula locally:
 
 ```bash
-python -m mentalist.homebrew 2.14.1 --github-release --output mentalist.rb
+python -m mentalist.homebrew 2.15.0 --github-release --output mentalist.rb
 brew install --build-from-source ./mentalist.rb
 ```
 
@@ -184,6 +186,9 @@ brew install --build-from-source ./mentalist.rb
 
 # maximum coverage: 11,113 sites (takes several minutes)
 ./mentalist.py --full torvalds
+
+# compare public profile metadata (not identity proof)
+./mentalist.py torvalds --correlate
 
 # also show missing / unknown results
 ./mentalist.py torvalds --all
@@ -309,6 +314,7 @@ backend = "auto"          # auto | urllib | curl | httpx
 control = "auto"          # auto | all | off
 strict = true             # verify every FOUND (control + second request)
 full = false              # load the 11k Maigret-derived catalog
+correlate = false         # compare public profile metadata
 cache = true
 cache_ttl = 3600
 circuit_breaker = true
@@ -645,7 +651,7 @@ and uncontrolled parallel load on one server. `--per-host-limit 1` makes scannin
 fully sequential. The per-host delay starts at `--delay` and grows
 **adaptively** (up to 30 s) on 429/403/5xx, then decays on successful responses
 (`--no-adaptive` disables this). 429/5xx responses are retried with
-`Retry-After` support (`--retries`, default 1). 414 sites are typically scanned
+`Retry-After` support (`--retries`, default 1). 514 sites are typically scanned
 in 40–70 seconds.
 
 With `--processes N`, host groups are distributed across N worker processes;
@@ -661,7 +667,7 @@ pip install "httpx[http2]"
 mentalist torvalds --backend httpx
 ```
 
-## Covered sites (414 curated / 11,113 full)
+## Covered sites (514 curated / 11,113 full)
 
 Full list and categories: `./mentalist.py --list-sites` (add `--full` for the
 complete catalog).
@@ -670,12 +676,16 @@ complete catalog).
 |---|---:|
 | Sherlock | 481 |
 | Maigret | 11,071 raw / 10,335 active |
-| **Mentalist curated** | **414** |
-| **Mentalist `--full`** | **10,699 Maigret-derived + 414 = 11,113** |
+| **Mentalist curated** | **514** |
+| **Mentalist `--full`** | **11,113 (10,699 Maigret pack + 514 standard; 100 overlap)** |
 
 `--full` includes Maigret's disabled entries and skips adult/piracy entries; its
 rules are conservative (`low`/`medium` confidence) and every FOUND still goes
 through strict verification. Use `--deadline` to cap long full scans.
+
+The 514 standard sites are 232 curated + 182 extended + 100 promoted Discourse
+forums. The 100 promoted forums are generated by `tools/promote_maigret.py`
+from Maigret's standard Discourse engine rules and remain strict-verified.
 
 The sections below list the 232 curated platforms. The 182 **extended** sites
 (Mastodon/Lemmy instances, forums, marketplaces and regional networks) are
@@ -839,10 +849,34 @@ add a synthetic test under `tests/test_detection.py`.
 * This tool only queries public information. You are responsible for how you use
   it; respect the target sites' terms of service and local law.
 
+## OSINT correlation (optional)
+
+```bash
+mentalist USER --correlate
+```
+
+`--correlate` fetches public profile pages for FOUND results and compares the
+visible title, description, avatar URL and external links. It prints possible
+account links with the signals that matched. **This is not identity proof**;
+treat it as a lead for manual review.
+
+## Benchmark
+
+`tools/benchmark.py` runs Mentalist, Sherlock and Maigret on the same
+ground-truthed usernames and reports precision, recall, FP rate and time:
+
+| Tool | Precision | Recall | FP rate | Time (kadirkayacan / lambertdefacer) |
+|---|---:|---:|---:|---:|
+| Mentalist | **1.00** | **1.00** | **0.00** | 111.9s / 77.2s |
+| Maigret | 0.56 | 0.82 | 0.44 | 22.3s / 21.8s |
+| Sherlock | 0.46 | 0.46 | 0.55 | 67.8s / 70.9s |
+
+Full methodology and per-user tables: [Benchmark](https://github.com/KadirKayacan/Mentalist/blob/main/docs/benchmark.md).
+
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v   # 134 offline tests
+python3 -m unittest discover -s tests -v   # 138 offline tests
 python3 -m mentalist --selftest              # live rule test (needs network)
 python3 -m mentalist --doctor
 python3 -m ruff check .
@@ -863,6 +897,8 @@ Package layout:
 * `mentalist/server.py` — web UI and JSON API
 * `mentalist/plugins.py` — `sites.d` plugin loader
 * `mentalist/catalog.py` — lazy loader for the 11k full catalog
+* `mentalist/correlate.py` — public-metadata correlation
+* `mentalist/standard_plus.py` — 100 promoted Discourse forums
 * `mentalist/data/maigret.json.gz` — generated Maigret-derived pack
 * `mentalist/mcp.py` — MCP (stdio) server
 * `mentalist/tui.py` — curses-based terminal interface

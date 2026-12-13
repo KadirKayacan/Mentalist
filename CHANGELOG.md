@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.15.0
+
+### Added
+
+- **Standard catalog over 500**: 100 high-confidence Maigret Discourse forums
+  are promoted to `mentalist/standard_plus.py`, bringing the default catalog to
+  **514 sites** (232 curated + 182 extended + 100 promoted).
+- **OSINT correlation** (`--correlate`): compares public titles, descriptions,
+  avatar URLs and external links among FOUND accounts and prints possible links
+  with signals. Never presented as identity proof.
+- **Benchmark harness** (`tools/benchmark.py`) for Mentalist, Sherlock and
+  Maigret with precision, recall, FP rate and timing.
+- Initial benchmark: Mentalist **1.00 precision / 1.00 recall / 0.00 FP rate**;
+  Maigret 0.56/0.82/0.44; Sherlock 0.46/0.46/0.55.
+
+### Changed
+
+- 138 offline tests; docs include `benchmark.md` and the correlation feature.
+
+## 2.14.1
 ## 2.14.1
 
 ### Fixed

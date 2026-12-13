@@ -27,6 +27,7 @@ DEFAULTS: dict = {
     "control": "auto",
     "strict": True,
     "full": False,
+    "correlate": False,
     "cache": True,
     "cache_ttl": 21600,
     "cache_path": None,
@@ -164,6 +165,7 @@ backend = "auto"          # auto | urllib | curl | httpx
 control = "auto"          # auto | all | off
 strict = true             # verify every FOUND (control + second request)
 full = false              # load the 11k Maigret-derived catalog (--full)
+correlate = false         # compare public profile metadata for possible links
 cache = true
 cache_ttl = 21600         # seconds
 # cache_path = "~/.cache/mentalist/cache.db"

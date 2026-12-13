@@ -35,6 +35,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(DEFAULTS["control"], "auto")
         self.assertTrue(DEFAULTS["strict"])
         self.assertFalse(DEFAULTS["full"])
+        self.assertFalse(DEFAULTS["correlate"])
 
     def test_load_and_merge(self):
         with tempfile.TemporaryDirectory() as td:
