@@ -24,6 +24,11 @@ class DocsTests(unittest.TestCase):
         for link in ("install.md", "usage.md", "api.md", "mcp.md", "tui.md"):
             self.assertIn(link, index)
 
+    def test_faq_explains_instagram(self):
+        faq = (ROOT / "docs" / "faq.md").read_text(encoding="utf-8")
+        self.assertIn("Why is Instagram not included?", faq)
+        self.assertIn("same login page", faq)
+
     def test_docs_extra_declared(self):
         pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
         self.assertIn("mkdocs-material", pyproject)

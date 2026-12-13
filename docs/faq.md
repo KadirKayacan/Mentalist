@@ -6,6 +6,19 @@ The site blocked the request, required JavaScript/login, or returned a page
 that cannot be distinguished from a real profile. Mentalist refuses to guess.
 Retry later, use `--delay`, or check the site manually.
 
+## Why is Instagram not included?
+
+Instagram serves the **same login page** (HTTP 200) to unauthenticated clients
+for both existing and missing profiles. I tested the profile page, `/embed/`,
+`web_profile_info`, `topsearch` and `r.jina.ai`: every one returned a login wall
+or the same 404 for both a known account (`nasa`) and a random name.
+
+Adding Instagram would therefore either report `UNKNOWN` for everyone or
+produce a false `FOUND`/`NOT_FOUND`, which violates Mentalist's accuracy rule.
+It is deliberately excluded instead of guessed. If you need it, check the
+profile manually while logged in, or use a custom plugin with your own
+authenticated endpoint.
+
 ## Why is platform X missing?
 
 It has no public profile URL, requires authentication, or is protected by

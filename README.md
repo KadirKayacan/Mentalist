@@ -740,7 +740,7 @@ be derived. Producing no result is preferred to producing a wrong one:
 
 | Site | Reason |
 |---|---|
-| Instagram | Login wall; reader does not return profile data either |
+| Instagram | Same login page for existing and missing profiles; API/embed/reader also blocked |
 | Quora | Cloudflare + login wall |
 | Snapchat | Same 404 page for existing and missing users |
 | Imgur, 500px, Photobucket | JS-rendered shell page |
@@ -842,7 +842,7 @@ add a synthetic test under `tests/test_detection.py`.
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v   # 133 offline tests
+python3 -m unittest discover -s tests -v   # 134 offline tests
 python3 -m mentalist --selftest              # live rule test (needs network)
 python3 -m mentalist --doctor
 python3 -m ruff check .
