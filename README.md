@@ -25,7 +25,7 @@ available it is used automatically as a fallback HTTP engine.
 ```
 $ ./mentalist.py torvalds
 
-  mentalist 2.18.0  ·  514 sites  ·  2026-12-13 16:30
+  mentalist 2.19.0  ·  514 sites  ·  2026-12-13 16:30
 
   torvalds  ·  79 found  ·  514 sites checked
 
@@ -86,6 +86,11 @@ time.
 * **Site health** (`--site-health`): live PASS/FAIL/SKIP report per site
 * **Optional browser mode** (`--browser`): Playwright + cookies for Instagram
   and Trakt
+* **Recursive username discovery** (`--recursive`): @mentions, sameAs and
+  profile links, up to depth 3
+* **Advanced profile metadata**: name, bio, location, website, joined,
+  followers, following, handles and sameAs
+* **Persistent case management** (`mentalist case`): targets, scans and notes
 * **Benchmark harness** vs Sherlock and Maigret (`tools/benchmark.py`)
 * **FOUND-only output by default**; `--all` shows everything
 * `FOUND` / `NOT_FOUND` / `UNKNOWN` / `ERROR` / `SKIPPED` states
@@ -132,7 +137,7 @@ time.
 ```bash
 pipx install git+https://github.com/KadirKayacan/Mentalist.git
 # or pin a release:
-pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.18.0"
+pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.19.0"
 mentalist --version
 ```
 
@@ -140,7 +145,7 @@ Every release attaches a wheel and an sdist to GitHub Releases:
 
 ```bash
 python3 -m pip install \
-  https://github.com/KadirKayacan/Mentalist/releases/download/v2.18.0/mentalist-2.18.0-py3-none-any.whl
+  https://github.com/KadirKayacan/Mentalist/releases/download/v2.19.0/mentalist-2.19.0-py3-none-any.whl
 ```
 
 ### From source
@@ -181,7 +186,7 @@ brew install <tap>/mentalist
 Generate a formula locally:
 
 ```bash
-python -m mentalist.homebrew 2.18.0 --github-release --output mentalist.rb
+python -m mentalist.homebrew 2.19.0 --github-release --output mentalist.rb
 brew install --build-from-source ./mentalist.rb
 ```
 
@@ -197,6 +202,9 @@ brew install --build-from-source ./mentalist.rb
 
 # maximum coverage: 11,113 sites (takes several minutes)
 ./mentalist.py --full torvalds
+
+# recursive discovery from public profile metadata
+./mentalist.py torvalds --recursive --depth 1 --max-discovered 5
 
 # compare public profile metadata (not identity proof)
 ./mentalist.py torvalds --correlate
@@ -337,6 +345,9 @@ control = "auto"          # auto | all | off
 strict = true             # verify every FOUND (control + second request)
 full = false              # load the 11k Maigret-derived catalog
 correlate = false         # compare public profile metadata
+recursive = false         # discover usernames from public metadata
+depth = 1                 # recursion depth (1-3)
+max_discovered = 10       # cap on discovered usernames
 cache = true
 cache_ttl = 3600
 circuit_breaker = true
@@ -891,6 +902,26 @@ with `--graph`, `--obsidian` and `--maltego`.
 **Correlations are not identity proof.** They are leads for manual review. See
 [OSINT exports](docs/osint.md).
 
+## Case management
+
+```bash
+mentalist case create CASE-001 --note "Scope"
+mentalist case add CASE-001 alice bob
+mentalist alice --case CASE-001
+mentalist case show CASE-001
+```
+
+Cases live in local SQLite (`~/.local/share/mentalist/cases.db`, `0600`) and
+group targets, scans and notes. `--case` also labels OSINT exports. See
+[Case management](docs/cases.md).
+
+## Recursive discovery
+
+`--recursive` extracts candidate usernames from public `@mentions`, `sameAs` /
+`rel=me` links and profile URLs, then scans them with the same strict
+verification. Use `--depth` (1–3) and `--max-discovered` (default 10) to bound
+the search. See [Recursive discovery](docs/discovery.md).
+
 ## Browser mode (optional)
 
 `--browser` enables a Playwright backend for browser-only sites:
@@ -932,7 +963,7 @@ Full methodology and per-user tables: [Benchmark](https://github.com/KadirKayaca
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v   # 151 offline tests
+python3 -m unittest discover -s tests -v   # 156 offline tests
 python3 -m mentalist --selftest              # live rule test (needs network)
 python3 -m mentalist --doctor
 python3 -m ruff check .
@@ -956,6 +987,8 @@ Package layout:
 * `mentalist/correlate.py` — public-metadata correlation
 * `mentalist/intel.py` — graph, Obsidian and Maltego case exports
 * `mentalist/http_browser.py` — optional Playwright backend and cookie loader
+* `mentalist/discover.py` — recursive username candidate extraction
+* `mentalist/cases.py` — persistent multi-investigation database
 * `mentalist/standard_plus.py` — 100 promoted Discourse forums
 * `mentalist/data/maigret.json.gz` — generated Maigret-derived pack
 * `mentalist/mcp.py` — MCP (stdio) server

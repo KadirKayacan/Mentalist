@@ -8,6 +8,7 @@ are *possible* correlations, never identity proof.
 from __future__ import annotations
 
 import html as html_lib
+import json
 import re
 import urllib.parse
 from dataclasses import dataclass, field
@@ -18,6 +19,7 @@ from . import core
 META_RE = re.compile(r"<meta\b[^>]*>", re.I)
 ATTR_RE = re.compile(r'([\w:-]+)\s*=\s*["\']([^"\']*)["\']', re.I)
 LINK_RE = re.compile(r'<a\b[^>]*\bhref\s*=\s*["\']([^"\']+)["\']', re.I)
+LINK_TAG_RE = re.compile(r"<a\b[^>]*>", re.I)
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
 
 SKIP_LINK_HOSTS = {
@@ -40,6 +42,15 @@ class ProfileMeta:
     description: str = ""
     avatar: str = ""
     links: set[str] = field(default_factory=set)
+    same_as: set[str] = field(default_factory=set)
+    name: str = ""
+    bio: str = ""
+    location: str = ""
+    website: str = ""
+    joined: str = ""
+    followers: str = ""
+    following: str = ""
+    handles: set[str] = field(default_factory=set)
 
 
 @dataclass
@@ -69,6 +80,45 @@ def _norm_url(value: str) -> str:
     return f"https://{host}{path}" if host else ""
 
 
+HANDLE_RE = re.compile(r"(?<![\w.])@([A-Za-z0-9][A-Za-z0-9._-]{1,63})")
+FOLLOWERS_RE = re.compile(r"([\d][\d.,]*\s*[KMB]?)\s+follower", re.I)
+FOLLOWING_RE = re.compile(r"([\d][\d.,]*\s*[KMB]?)\s+following", re.I)
+JOINED_RE = re.compile(r"\b(?:joined|member since|since)\b[^\n]{0,40}?"
+                       r"(\d{4}|[A-Z][a-z]+\s+\d{4})", re.I)
+JSONLD_RE = re.compile(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>'
+                       r"(.*?)</script>", re.I | re.S)
+
+
+def _json_ld(text: str) -> dict:
+    for raw in JSONLD_RE.findall(text or ""):
+        try:
+            payload = json.loads(raw)
+        except (ValueError, TypeError):
+            continue
+        items = payload if isinstance(payload, list) else [payload]
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            if "@graph" in item and isinstance(item["@graph"], list):
+                for graph in item["@graph"]:
+                    if isinstance(graph, dict) and graph.get("@type") in (
+                            "Person", "ProfilePage", "Organization"):
+                        return graph
+            if item.get("@type") in ("Person", "ProfilePage", "Organization"):
+                return item
+    return {}
+
+
+def _stat(ld: dict, action: str) -> str:
+    for item in ld.get("interactionStatistic") or []:
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("interactionType") or "").lower()
+        if action in name:
+            return str(item.get("userInteractionCount") or "")
+    return ""
+
+
 def extract_metadata(text: str, base_url: str, site_name: str = "") -> ProfileMeta:
     meta = ProfileMeta(site=site_name or base_url, url=base_url)
     fields: dict[str, str] = {}
@@ -78,13 +128,50 @@ def extract_metadata(text: str, base_url: str, site_name: str = "") -> ProfileMe
         if key:
             fields[key] = attrs.get("content") or ""
     title = TITLE_RE.search(text or "")
-    meta.title = _clean(fields.get("og:title") or fields.get("twitter:title")
+    ld = _json_ld(text)
+    meta.title = _clean(ld.get("name") or fields.get("og:title")
+                        or fields.get("twitter:title")
                         or (title.group(1) if title else ""))
-    meta.description = _clean(fields.get("og:description")
+    meta.name = meta.title
+    meta.description = _clean(ld.get("description")
+                              or fields.get("og:description")
                               or fields.get("description")
                               or fields.get("twitter:description"))
-    meta.avatar = _norm_url(fields.get("og:image")
+    meta.bio = meta.description
+    meta.avatar = _norm_url(ld.get("image") or fields.get("og:image")
                             or fields.get("twitter:image") or "")
+    meta.website = _norm_url(fields.get("profile:website")
+                             or fields.get("og:see_also") or "")
+    address = ld.get("address")
+    if isinstance(address, dict):
+        meta.location = _clean(address.get("addressLocality")
+                               or address.get("name") or "")
+    meta.location = _clean(meta.location or fields.get("profile:location")
+                           or fields.get("og:locality"))
+    meta.joined = _clean(str(ld.get("dateCreated") or "")
+                         or fields.get("profile:joined") or "")
+    meta.followers = _clean(_stat(ld, "follow") or
+                            fields.get("profile:followers") or "")
+    meta.following = _clean(_stat(ld, "subscribe") or
+                            fields.get("profile:following") or "")
+
+    visible = core.visible_text(text or "")
+    if not meta.followers:
+        match = FOLLOWERS_RE.search(visible)
+        if match:
+            meta.followers = _clean(match.group(1))
+    if not meta.following:
+        match = FOLLOWING_RE.search(visible)
+        if match:
+            meta.following = _clean(match.group(1))
+    if not meta.joined:
+        match = JOINED_RE.search(visible)
+        if match:
+            meta.joined = _clean(match.group(1))
+    username = fields.get("profile:username")
+    if username:
+        meta.handles.add(username.lstrip("@"))
+
     own_host = (urllib.parse.urlsplit(base_url).hostname or "").lower()
     for raw in LINK_RE.findall(text or ""):
         link = _norm_url(urllib.parse.urljoin(base_url, raw))
@@ -96,6 +183,24 @@ def extract_metadata(text: str, base_url: str, site_name: str = "") -> ProfileMe
         if any(host == h or host.endswith("." + h) for h in SKIP_LINK_HOSTS):
             continue
         meta.links.add(link)
+    for raw in ld.get("sameAs") or []:
+        link = _norm_url(urllib.parse.urljoin(base_url, str(raw)))
+        if link:
+            meta.links.add(link)
+            meta.same_as.add(link)
+    for tag in LINK_TAG_RE.findall(text or ""):
+        attrs = _attrs(tag)
+        if "me" not in (attrs.get("rel") or "").lower().split():
+            continue
+        link = _norm_url(urllib.parse.urljoin(base_url,
+                                              attrs.get("href") or ""))
+        if link:
+            meta.links.add(link)
+            meta.same_as.add(link)
+    for value in (meta.title, meta.bio, meta.description):
+        for handle in HANDLE_RE.findall(value or ""):
+            if len(handle) <= 64:
+                meta.handles.add(handle)
     return meta
 
 

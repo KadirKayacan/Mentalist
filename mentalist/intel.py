@@ -170,11 +170,18 @@ def write_obsidian(path: str | Path, data: CaseData) -> Path:
     for meta in data.metas:
         lines += [f"### {meta.site}", "",
                   f"- URL: {meta.url}",
-                  f"- Title: {meta.title or '—'}",
-                  f"- Description: {meta.description or '—'}",
+                  f"- Name: {meta.name or '—'}",
+                  f"- Bio: {meta.bio or meta.description or '—'}",
+                  f"- Location: {meta.location or '—'}",
+                  f"- Website: {meta.website or '—'}",
+                  f"- Joined: {meta.joined or '—'}",
+                  f"- Followers: {meta.followers or '—'}",
+                  f"- Following: {meta.following or '—'}",
                   f"- Avatar: {meta.avatar or '—'}"]
         if meta.links:
             lines += ["- Links: " + ", ".join(sorted(meta.links))]
+        if meta.handles:
+            lines += ["- Handles: " + ", ".join(sorted(meta.handles))]
         lines += [""]
     path.write_text("\n".join(lines), encoding="utf-8")
     return path
@@ -231,7 +238,11 @@ def write_manifest(path: str | Path, data: CaseData) -> Path:
         "profiles": [{
             "site": m.site, "url": m.url, "title": m.title,
             "description": m.description, "avatar": m.avatar,
-            "links": sorted(m.links),
+            "links": sorted(m.links), "same_as": sorted(m.same_as),
+            "name": m.name, "bio": m.bio, "location": m.location,
+            "website": m.website, "joined": m.joined,
+            "followers": m.followers, "following": m.following,
+            "handles": sorted(m.handles),
         } for m in data.metas],
         "correlations": [{
             "left": p.left, "right": p.right, "score": p.score,

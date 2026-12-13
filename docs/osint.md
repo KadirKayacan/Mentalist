@@ -54,7 +54,12 @@ Only fields already visible on the public page:
 
 - `<title>`, `og:title`, `og:description`, `<meta name="description">`,
 - `og:image` / `twitter:image` (avatar URL),
-- external `href` links (social share and common platform domains are skipped).
+- JSON-LD `Person`/`ProfilePage` fields,
+- name, bio, location, website, joined, followers, following and `sameAs`,
+- explicit `@handles` and external links.
+
+See [Recursive discovery](discovery.md) for how handles and sameAs links become
+candidate usernames, and [Case management](cases.md) for grouping scans.
 
 Sites that block the metadata request are skipped; no authenticated data is
 used.

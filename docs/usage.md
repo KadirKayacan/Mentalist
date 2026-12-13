@@ -64,6 +64,15 @@ the curated catalog. It takes several minutes; combine it with `--deadline` or
 `--per-host-limit` on slow networks. Rules are low/medium confidence, so strict
 verification (the default) is strongly recommended.
 
+## Recursive discovery and cases
+
+`--recursive` discovers new usernames from public profile metadata and scans
+them up to `--depth` (1–3), capped by `--max-discovered`. See
+[Recursive discovery](discovery.md).
+
+`--case` attaches scans to a persistent investigation managed with
+`mentalist case ...`. See [Case management](cases.md).
+
 ## Correlation and OSINT exports
 
 `--correlate` compares public profile titles, bios, avatars and external links
@@ -109,6 +118,10 @@ mentalist torvalds --obsidian c.md  # Obsidian case note
 mentalist torvalds --maltego m.csv  # Maltego entities/links
 mentalist torvalds --manifest evidence.json --sign-key 0xKEYID
 mentalist --site-health --health-json health.json --health-html health.html
+mentalist USER --recursive --depth 1 --max-discovered 5
+mentalist case create CASE-001
+mentalist USER --case CASE-001
+mentalist case show CASE-001
 mentalist USER --browser -s instagram
 mentalist USER --browser --cookies cookies.txt -s instagram,trakt
 ```

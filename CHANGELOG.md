@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.19.0
+
+### Added
+
+- **Recursive username discovery** (`--recursive`, `--depth`,
+  `--max-discovered`, `--discovery-json`): extracts candidates from public
+  @mentions, `sameAs`/`rel=me` links and profile URLs, then scans them with the
+  same strict verification. Arbitrary link paths are ignored.
+- **Advanced profile metadata**: name, bio, location, website, joined,
+  followers, following, handles and sameAs from JSON-LD, meta tags and visible
+  text. Included in intel manifests, Markdown and correlation.
+- **Persistent case management** (`mentalist case create|list|show|add|note|remove`):
+  local SQLite database (0600), targets, scans and notes. `--case` attaches
+  scans and labels OSINT exports.
+- Docs: `docs/discovery.md`, `docs/cases.md`.
+- 5 additional tests (156 total).
+
+## 2.18.0
 ## 2.18.0
 
 ### Added

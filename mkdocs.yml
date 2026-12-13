@@ -37,6 +37,8 @@ nav:
   - Configuration: configuration.md
   - Platforms: platforms.md
   - Trust & evidence: trust.md
+  - Recursive discovery: discovery.md
+  - Case management: cases.md
   - Browser mode: browser.md
   - OSINT exports: osint.md
   - Benchmark: benchmark.md

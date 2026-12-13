@@ -85,7 +85,8 @@ python -m mentalist --site-health --health-json /tmp/health.json
 python -m mentalist USER --manifest /tmp/evidence.json
 ```
 
-`mentalist/correlate.py` extracts public metadata and
+`mentalist/discover.py` extracts recursive candidates, `mentalist/cases.py`
+manages local investigations, `mentalist/correlate.py` extracts public metadata and
 `mentalist/intel.py` writes graph/Obsidian/Maltego exports.
 `tools/benchmark.py` runs Mentalist, Sherlock and Maigret and writes
 `benchmark/results.md`/`.json`. `tools/promote_maigret.py` regenerates
@@ -140,7 +141,8 @@ python -m mentalist --site-health --health-json /tmp/health.json
 python -m mentalist USER --manifest /tmp/evidence.json
 ```
 
-`mentalist/correlate.py` extracts public metadata and
+`mentalist/discover.py` extracts recursive candidates, `mentalist/cases.py`
+manages local investigations, `mentalist/correlate.py` extracts public metadata and
 `mentalist/intel.py` writes graph/Obsidian/Maltego exports.
 `tools/benchmark.py` runs Mentalist, Sherlock and Maigret and writes
 `benchmark/results.md`/`.json`. `tools/promote_maigret.py` regenerates
@@ -168,7 +170,7 @@ The release is GitHub-only; no PyPI credentials or environments are required.
 After a GitHub release (the sdist is attached as an asset), generate the formula:
 
 ```bash
-python -m mentalist.homebrew 2.18.0 --github-release \
+python -m mentalist.homebrew 2.19.0 --github-release \
   --output packaging/homebrew/mentalist.rb
 ```
 

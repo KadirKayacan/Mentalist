@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import logging
 import os
 import re
@@ -92,6 +93,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--correlate", action="store_true",
                    help="compare public profile metadata for possible links "
                         "(not identity proof)")
+    p.add_argument("--recursive", action="store_true",
+                   help="discover new usernames from public profile metadata")
+    p.add_argument("--depth", type=int, default=1,
+                   help="recursive discovery depth (default: 1, max: 3)")
+    p.add_argument("--max-discovered", type=int, default=10,
+                   help="maximum discovered usernames (default: 10)")
+    p.add_argument("--discovery-json", metavar="PATH",
+                   help="write discovered usernames and sources as JSON")
     p.add_argument("--browser", action="store_true",
                    help="use optional Playwright for browser-only sites "
                         "(Instagram, Trakt)")
@@ -108,7 +117,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="write an Obsidian/Markdown case note")
     p.add_argument("--maltego", metavar="PATH",
                    help="write Maltego entity/link CSV files")
-    p.add_argument("--case", help="case name for OSINT exports")
+    p.add_argument("--case",
+                   help="attach the scan to a persistent case and label exports")
     p.add_argument("--note", help="case note for OSINT exports")
     p.add_argument("--site-health", action="store_true",
                    help="live health report for sites with test values")
@@ -271,7 +281,9 @@ def parse_args(argv):
         delay=cfg["delay"], backend=cfg["backend"], proxy=cfg["proxy"],
         proxy_file=cfg["proxy_file"], control=cfg["control"],
         strict=cfg["strict"], full=cfg["full"],
-        correlate=cfg["correlate"], browser=cfg["browser"],
+        correlate=cfg["correlate"], recursive=cfg["recursive"],
+        depth=cfg["depth"], max_discovered=cfg["max_discovered"],
+        browser=cfg["browser"],
         cookies=cfg["cookies"], headed=cfg["headed"],
         cache_ttl=cfg["cache_ttl"], circuit_breaker=cfg["circuit_breaker"],
         adaptive=cfg["adaptive"], per_host_limit=cfg["per_host_limit"],
@@ -308,6 +320,10 @@ def parse_args(argv):
         die("--sign-key requires --manifest or --intel")
     if args.cookies and not args.browser:
         die("--cookies requires --browser")
+    if args.recursive and args.watch:
+        die("--recursive cannot be combined with --watch")
+    args.depth = max(1, min(int(args.depth or 1), 3))
+    args.max_discovered = max(1, min(int(args.max_discovered or 10), 50))
 
     if args.full:
         from .catalog import load_full_catalog
@@ -843,7 +859,10 @@ def _process_user(username, sites, client, cache, history, args, paint, tty,
     if args.strict:
         _strict_filter(results, cache)
     metas, correlations = [], []
-    if args.correlate and any(r.status == core.FOUND for r in results):
+    need_metas = (args.correlate or getattr(args, "recursive", False)
+                  or args.intel or args.graph or args.obsidian
+                  or args.maltego or args.manifest)
+    if need_metas and any(r.status == core.FOUND for r in results):
         from . import correlate
         metas = correlate.collect_metadata(client, results, args.threads)
         correlations = correlate.correlate_profiles(metas)
@@ -853,6 +872,14 @@ def _process_user(username, sites, client, cache, history, args, paint, tty,
     if history.enabled:
         scan_id = history.save_scan(username, ordered, started_epoch,
                                     time.time(), __version__)
+    if args.case:
+        from . import cases
+        try:
+            cases.attach_scan(args.case, username, scan_id, len(ordered),
+                              sum(1 for r in ordered
+                                  if r.status == core.FOUND))
+        except Exception as exc:  # noqa: BLE001
+            log.warning("case update failed: %s", exc)
     diff = None
     first_scan = bool(args.diff and prev is None)
     if args.diff and prev is not None and scan_id:
@@ -887,10 +914,15 @@ def _process_user(username, sites, client, cache, history, args, paint, tty,
                           __version__, diff)
         if not args.quiet:
             print(paint(f"  HTML → {path}", "2"))
-    return ordered, diff, time.monotonic() - user_start, prev is not None
+    return (ordered, diff, time.monotonic() - user_start,
+            prev is not None, metas)
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv and argv[0] == "case":
+        from . import cases
+        return cases.main(argv[1:])
     args = parse_args(argv)
     args.cancel_event = threading.Event()
     _setup_logging(args)
@@ -1098,7 +1130,7 @@ def main(argv=None):
                                 f"{time.strftime('%Y-%m-%d %H:%M:%S')}", "1;36"))
                 cycle_results: list[core.Result] = []
                 for username in args.usernames:
-                    ordered, diff, _, had_prev = _process_user(
+                    ordered, diff, _, had_prev, _ = _process_user(
                         username, sites, client, cache, history, args, paint,
                         tty, on_result=on_result)
                     cycle_results.extend(ordered)
@@ -1143,9 +1175,16 @@ def main(argv=None):
         client.close()
         return 0
 
+    discovered = []
+    seen_users = {u.lower() for u in args.usernames}
+    queue = [(u, 0, []) for u in args.usernames]
     try:
-        for username in args.usernames:
-            ordered, diff, _, had_prev = _process_user(
+        while queue:
+            username, depth, sources = queue.pop(0)
+            if sources and not args.quiet:
+                print(paint(f"\n  discovered: {username}  ← "
+                            f"{', '.join(sources)}", "2"))
+            ordered, diff, _, had_prev, metas = _process_user(
                 username, sites, client, cache, history, args, paint, tty,
                 on_result=on_result)
             all_results.extend(ordered)
@@ -1161,6 +1200,26 @@ def main(argv=None):
                             f"notify {name}: "
                             f"{'ok' if ok else 'failed'} ({detail})",
                             "2" if ok else "33"))
+            if (args.recursive and depth < args.depth and metas
+                    and len(discovered) < args.max_discovered):
+                from . import discover
+                remaining = args.max_discovered - len(discovered)
+                candidates = discover.extract_candidates(
+                    metas, username, seen_users, limit=remaining)
+                for candidate in candidates:
+                    seen_users.add(candidate.username.lower())
+                    queue.append((candidate.username, depth + 1,
+                                  candidate.sources))
+                    discovered.append({
+                        "username": candidate.username,
+                        "sources": candidate.sources,
+                        "depth": depth + 1,
+                        "from": username,
+                    })
+                if candidates and not args.quiet:
+                    for candidate in candidates:
+                        print(paint(f"  + @{candidate.username}  ← "
+                                    f"{', '.join(candidate.sources)}", "36"))
     except KeyboardInterrupt:
         args.cancel_event.set()
         if jsonl_writer is not None:
@@ -1173,6 +1232,16 @@ def main(argv=None):
         return 130
 
     elapsed = time.monotonic() - start
+    if args.discovery_json:
+        path = Path(args.discovery_json).expanduser()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({
+            "tool": "mentalist",
+            "roots": args.usernames,
+            "discovered": discovered,
+        }, indent=2, ensure_ascii=False), encoding="utf-8")
+        if not args.quiet:
+            print(paint(f"  discovery JSON → {path}", "2"))
     if not args.quiet:
         label = (f"{args.processes} processes" if args.processes > 1
                  else f"{args.threads} threads")

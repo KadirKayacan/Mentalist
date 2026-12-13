@@ -28,6 +28,9 @@ DEFAULTS: dict = {
     "strict": True,
     "full": False,
     "correlate": False,
+    "recursive": False,
+    "depth": 1,
+    "max_discovered": 10,
     "browser": False,
     "cookies": None,
     "headed": False,
@@ -169,6 +172,9 @@ control = "auto"          # auto | all | off
 strict = true             # verify every FOUND (control + second request)
 full = false              # load the 11k Maigret-derived catalog (--full)
 correlate = false         # compare public profile metadata
+recursive = false         # discover usernames from public metadata
+depth = 1                 # recursion depth (1-3)
+max_discovered = 10       # cap on newly discovered usernames
 browser = false           # optional Playwright backend for login-walled sites
 # cookies = "~/cookies.json"  # read-only JSON or Netscape cookies.txt
 headed = false            # show the browser window (debugging) for possible links
