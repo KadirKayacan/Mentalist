@@ -70,7 +70,7 @@ history = true
 
 # serve_host = "127.0.0.1"
 # serve_port = 8765
-# serve_token = "change-me"
+# serve_token = "<random-token>"
 
 # sites_dir = "~/.config/mentalist/sites.d"
 # no_plugins = false

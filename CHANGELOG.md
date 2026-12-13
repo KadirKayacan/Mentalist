@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.10.1
+
+### Security
+
+- `mentalist serve` now refuses a non-loopback bind without `--token` instead
+  of printing a warning and exposing an unauthenticated API.
+- Token-less loopback servers validate the `Host` header, blocking DNS
+  rebinding, and reject cross-origin `POST` requests.
+- `POST /api/scan` requires `Content-Type: application/json`, which prevents
+  cross-site form/`text-plain` requests from triggering scans.
+- History/cache databases are created with `0600` permissions and their
+  directories with `0700`; `--init-config` writes `mentalist.toml` as `0600`.
+- Documentation uses generated tokens (no `change-me`) and explains that the
+  built-in HTTP server needs a TLS proxy for remote access.
+
+### Changed
+
+- Docker image runs as a non-root user.
+- CI treats mypy failures as errors and skips duplicate runs for tags.
+- Added `[project.urls]` metadata and cleaned up the example TOML.
+- 4 additional tests (116 total, 2 skipped when httpx is absent).
+
+## 2.10.0
 ## 2.10.0
 
 ### Changed

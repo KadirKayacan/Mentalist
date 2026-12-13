@@ -22,7 +22,7 @@ yedek HTTP motoru olarak kullanılır.
 ```
 $ ./mentalist.py torvalds
 
-  mentalist 2.10.0  ·  227 sites  ·  2026-12-13 01:05
+  mentalist 2.10.1  ·  227 sites  ·  2026-12-13 15:40
 
   torvalds  ·  58 found  ·  227 sites checked
 
@@ -116,7 +116,7 @@ karşılaştırılarak yazıldı. Discourse topluluklarında yerleşik `system` 
 ```bash
 pipx install git+https://github.com/KadirKayacan/Mentalist.git
 # veya sürüm sabitleyerek:
-pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.10.0"
+pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.10.1"
 mentalist --version
 ```
 
@@ -124,7 +124,7 @@ Her sürümde wheel ve sdist GitHub Releases'e eklenir:
 
 ```bash
 python3 -m pip install \
-  https://github.com/KadirKayacan/Mentalist/releases/download/v2.10.0/mentalist-2.10.0-py3-none-any.whl
+  https://github.com/KadirKayacan/Mentalist/releases/download/v2.10.1/mentalist-2.10.1-py3-none-any.whl
 ```
 
 ### Kaynaktan
@@ -144,7 +144,9 @@ sitelerinde otomatik yedek motor olarak kullanılır (`--backend urllib` ile kap
 ```bash
 docker build -t mentalist .
 docker run --rm mentalist torvalds
-docker run --rm -p 8765:8765 mentalist serve --host 0.0.0.0 --token change-me
+TOKEN=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
+docker run --rm -p 8765:8765 mentalist serve --host 0.0.0.0 --token "$TOKEN"
+echo "$TOKEN"   # web UI'ye yapıştırın
 docker run --rm -i mentalist mcp
 ```
 
@@ -323,7 +325,7 @@ hyperlinks = true
 # web UI / API
 # serve_host = "127.0.0.1"
 # serve_port = 8765
-# serve_token = "change-me"
+# serve_token = "<random-token>"
 ```
 
 CLI bayrakları her zaman config dosyasından önceliklidir. Bilinmeyen anahtarlar ve geçersiz
@@ -767,7 +769,7 @@ Kural yanlışsa `--selftest` **FAIL** verir. Yeni bir kural eklediğinizde
 ## Geliştirme
 
 ```bash
-python3 -m unittest discover -s tests -v   # 112 çevrimdışı test
+python3 -m unittest discover -s tests -v   # 116 çevrimdışı test
 python3 -m mentalist --selftest              # canlı kural testi (ağ gerekir)
 python3 -m mentalist --doctor
 python3 -m ruff check .

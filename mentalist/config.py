@@ -158,7 +158,7 @@ threads = 16
 timeout = 12
 retries = 1
 delay = 0.3
-backend = "auto"          # auto | urllib | curl
+backend = "auto"          # auto | urllib | curl | httpx
 control = "auto"          # auto | all | off
 cache = true
 cache_ttl = 21600         # seconds
@@ -187,7 +187,7 @@ history = true
 # web UI / API defaults
 # serve_host = "127.0.0.1"
 # serve_port = 8765
-# serve_token = "change-me"
+# serve_token = "<random-token>"
 
 # site plugin packs (sites.d/*.toml)
 # sites_dir = "~/.config/mentalist/sites.d"
@@ -223,4 +223,9 @@ def write_example(path: Path, force: bool = False) -> Path:
         raise ConfigError(f"refusing to overwrite existing {path} (use --force)")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(EXAMPLE, encoding="utf-8")
+    try:
+        os.chmod(path, 0o600)
+        os.chmod(path.parent, 0o700)
+    except OSError:
+        pass
     return path

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mentalist"
-version = "2.10.0"
+version = "2.10.1"
 description = "Mentalist — verified username availability checker across 227 platforms"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -23,6 +23,13 @@ classifiers = [
   "Topic :: Security",
 ]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/KadirKayacan/Mentalist"
+Documentation = "https://kadirkayacan.github.io/Mentalist/"
+Repository = "https://github.com/KadirKayacan/Mentalist"
+Issues = "https://github.com/KadirKayacan/Mentalist/issues"
+Changelog = "https://github.com/KadirKayacan/Mentalist/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = ["ruff>=0.6", "mypy>=1.11", "pytest>=8"]

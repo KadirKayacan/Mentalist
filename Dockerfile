@@ -8,7 +8,11 @@ WORKDIR /app
 COPY pyproject.toml README.md LICENSE ./
 COPY mentalist ./mentalist
 
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir . \
+    && useradd --create-home --uid 10001 mentalist
+
+ENV PYTHONDONTWRITEBYTECODE=1
+USER mentalist
 
 ENTRYPOINT ["mentalist"]
 CMD ["--help"]

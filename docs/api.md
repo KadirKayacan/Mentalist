@@ -5,9 +5,11 @@ Start a local web interface and JSON API:
 ```bash
 mentalist serve                         # http://127.0.0.1:8765/
 mentalist serve --port 9000
-mentalist serve --token change-me       # require X-API-Key / Bearer
-mentalist serve --host 0.0.0.0 --token change-me
 mentalist serve --open                  # open a browser
+
+# network access requires a token:
+export MENTALIST_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(16))')"
+mentalist serve --host 0.0.0.0 --token "$MENTALIST_TOKEN"
 ```
 
 The UI has a username form, category filter, verify/control options, summary
@@ -31,7 +33,7 @@ no external JS or CSS.
 ## Scan request
 
 ```bash
-curl -H "X-API-Key: change-me" \
+curl -H "X-API-Key: $MENTALIST_TOKEN" \
      -H "Content-Type: application/json" \
      -d '{"username":"torvalds","sites":["github","linkedin"]}' \
      http://127.0.0.1:8765/api/scan
@@ -42,7 +44,12 @@ Optional body fields: `category`, `verify` (bool), `control`
 
 ## Security
 
-- Binds to `127.0.0.1` by default; use `--token` before exposing it.
+- Binds to `127.0.0.1` by default. A non-loopback bind **without `--token`
+  is refused** instead of only warning.
+- Without a token, the `Host` header must be loopback, which blocks DNS
+  rebinding. Cross-origin writes and non-JSON `POST` bodies are rejected.
+- Always use a random token; `change-me` is not a safe value. For remote
+  access put a TLS reverse proxy in front, because the built-in server is HTTP.
 - CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`.
 - 64 KB request body limit.
 - At most two concurrent scans; extra requests get `429`.

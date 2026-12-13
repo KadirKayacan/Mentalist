@@ -1,7 +1,7 @@
 """Local web UI and JSON API (`mentalist serve`).
 
 Standard library only: ThreadingHTTPServer + vanilla HTML/JS. The server binds
-to 127.0.0.1 by default. Use `--token` before exposing it on a network.
+to 127.0.0.1 by default and refuses non-loopback binds without `--token`.
 """
 
 from __future__ import annotations
@@ -10,6 +10,7 @@ import json
 import logging
 import re
 import secrets
+import sys
 import threading
 import time
 import urllib.parse
@@ -26,6 +27,11 @@ from .history import History, diff_scans
 log = logging.getLogger("mentalist.server")
 
 USER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1", "[::1]"}
+
+
+def is_loopback(host: str) -> bool:
+    return str(host).strip().lower().strip("[]") in {"127.0.0.1", "localhost", "::1"}
 
 
 @dataclass
@@ -195,6 +201,37 @@ class Handler(BaseHTTPRequestHandler):
             supplied = self.headers.get("X-API-Key", "").strip()
         return secrets.compare_digest(supplied, token)
 
+    def _host_allowed(self) -> bool:
+        """Block DNS-rebinding Host headers when no token is configured.
+
+        A token already protects the API, so only token-less (loopback-only)
+        servers need this check.
+        """
+        if self.context.config.token:
+            return True
+        raw = (self.headers.get("Host") or "").strip().lower()
+        if not raw:
+            return True
+        if raw.startswith("["):                # [::1]:8765
+            name = raw.split("]", 1)[0] + "]"
+        elif raw.count(":") == 1:              # 127.0.0.1:8765
+            name = raw.split(":", 1)[0]
+        else:
+            name = raw
+        return name in LOOPBACK_HOSTS
+
+    def _origin_allowed(self) -> bool:
+        """Reject cross-origin API writes (CSRF defence in depth)."""
+        origin = (self.headers.get("Origin") or "").strip()
+        if not origin:
+            return True
+        parsed = urllib.parse.urlsplit(origin)
+        if parsed.scheme not in ("http", "https"):
+            return False
+        if (parsed.netloc or "").lower() == (self.headers.get("Host") or "").lower():
+            return True
+        return (parsed.hostname or "") in {"127.0.0.1", "localhost", "::1"}
+
     def _security_headers(self):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
@@ -244,6 +281,9 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlsplit(self.path)
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
+        if not self._host_allowed():
+            self._json({"error": "invalid Host header"}, 403)
+            return
         if path.startswith("/api/") and not self._authorized():
             self._json({"error": "unauthorized"}, 401)
             return
@@ -293,6 +333,17 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):  # noqa: N802
         parsed = urllib.parse.urlsplit(self.path)
+        if not self._host_allowed():
+            self._json({"error": "invalid Host header"}, 403)
+            return
+        if not self._origin_allowed():
+            self._json({"error": "cross-origin request rejected"}, 403)
+            return
+        ctype = (self.headers.get("Content-Type") or "").split(
+            ";", 1)[0].strip().lower()
+        if ctype != "application/json":
+            self._json({"error": "Content-Type must be application/json"}, 415)
+            return
         if not self._authorized():
             self._json({"error": "unauthorized"}, 401)
             return
@@ -396,6 +447,12 @@ def run_server(args, paint: core.Palette) -> int:
         no_history=args.no_history, adaptive=args.adaptive,
         per_host_limit=args.per_host_limit)
     ctx = ServerContext(cfg)
+    if not is_loopback(host) and not cfg.token:
+        print(paint("  ! refusing to bind to a non-loopback address without "
+                    "an API token", "31"), file=sys.stderr)
+        print(paint("    pass --token <secret> (or keep --host 127.0.0.1)",
+                    "2"), file=sys.stderr)
+        return 2
     httpd = make_server(ctx, host, port)
     actual_port = httpd.server_address[1]
     shown_host = "127.0.0.1" if host in ("0.0.0.0", "::") else host
@@ -406,9 +463,9 @@ def run_server(args, paint: core.Palette) -> int:
     print(paint(f"  {len(core.SITES)} sites · API token: "
                 f"{'required' if cfg.token else 'disabled'} · Ctrl+C to stop",
                 "2"))
-    if host not in ("127.0.0.1", "localhost", "::1"):
-        print(paint("  ! the server is bound to a non-loopback address; "
-                    "use --token before exposing it", "33"))
+    if not is_loopback(host):
+        print(paint("  ! bound to a non-loopback address; traffic is HTTP, "
+                    "put a TLS proxy in front for remote use", "33"))
     if args.open_browser:
         try:
             webbrowser.open(url)

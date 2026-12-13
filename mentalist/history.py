@@ -12,6 +12,13 @@ from . import core
 STATUSES = (core.FOUND, core.NOT_FOUND, core.UNKNOWN, core.ERROR, core.SKIPPED)
 
 
+def _lock_down(path: Path, mode: int) -> None:
+    try:
+        os.chmod(path, mode)
+    except OSError:
+        pass
+
+
 def history_path() -> Path:
     base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
     return base / "mentalist" / "history.db"
@@ -27,8 +34,10 @@ class History:
             return
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
+            _lock_down(self.path.parent, 0o700)
             self.conn = sqlite3.connect(str(self.path), check_same_thread=False,
                                         timeout=10)
+            _lock_down(self.path, 0o600)
             self.conn.execute("PRAGMA journal_mode=WAL")
             self.conn.execute("PRAGMA foreign_keys=ON")
             self.conn.executescript(

@@ -1,3 +1,6 @@
+import contextlib
+import http.client
+import io
 import json
 import sys
 import tempfile
@@ -12,8 +15,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from mentalist import core  # noqa: E402
 from mentalist.server import (  # noqa: E402
-    ServerConfig, ServerContext, _select_sites, make_server,
+    ServerConfig, ServerContext, _select_sites, is_loopback, make_server,
+    run_server,
 )
+from types import SimpleNamespace  # noqa: E402
 
 TOKEN = "test-token"
 
@@ -151,6 +156,85 @@ class ServerTests(unittest.TestCase):
         status, body = self._request(f"/api/report/{first}")
         self.assertEqual(status, 200)
         self.assertIn("tester", body)
+
+
+class ServerHardeningTests(unittest.TestCase):
+    """Token-less loopback servers must resist rebinding and CSRF."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        cfg = ServerConfig(host="127.0.0.1", port=0, token=None, no_cache=True,
+                           history_path=str(Path(self.tmp.name) / "hist.db"))
+        self.ctx = ServerContext(cfg, scanner=fake_scanner)
+        self.httpd = make_server(self.ctx, "127.0.0.1", 0)
+        self.port = self.httpd.server_address[1]
+        self.thread = threading.Thread(target=self.httpd.serve_forever,
+                                       daemon=True)
+        self.thread.start()
+
+    def tearDown(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        self.ctx.close()
+        self.tmp.cleanup()
+
+    def _raw(self, method, path, host=None, origin=None, content_type=None,
+             body=None):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        headers = {}
+        if host is not None:
+            headers["Host"] = host
+        if origin is not None:
+            headers["Origin"] = origin
+        if content_type is not None:
+            headers["Content-Type"] = content_type
+        payload = json.dumps(body) if body is not None else None
+        conn.request(method, path, body=payload, headers=headers)
+        resp = conn.getresponse()
+        text = resp.read().decode("utf-8")
+        conn.close()
+        return resp.status, text
+
+    def test_host_header_must_be_loopback(self):
+        status, _ = self._raw("GET", "/api/health", host="evil.example")
+        self.assertEqual(status, 403)
+        status, _ = self._raw("GET", "/api/health",
+                              host=f"127.0.0.1:{self.port}")
+        self.assertEqual(status, 200)
+        status, _ = self._raw("GET", "/api/health", host=f"localhost:{self.port}")
+        self.assertEqual(status, 200)
+
+    def test_post_requires_json_content_type(self):
+        status, _ = self._raw("POST", "/api/scan", content_type="text/plain",
+                              body={"username": "x", "sites": ["github"]})
+        self.assertEqual(status, 415)
+
+    def test_cross_origin_post_is_rejected(self):
+        status, _ = self._raw("POST", "/api/scan", origin="http://evil.example",
+                              content_type="application/json",
+                              body={"username": "x", "sites": ["github"]})
+        self.assertEqual(status, 403)
+        status, _ = self._raw(
+            "POST", "/api/scan", origin=f"http://127.0.0.1:{self.port}",
+            content_type="application/json",
+            body={"username": "tester", "sites": ["github"]})
+        self.assertEqual(status, 200)
+
+    def test_non_loopback_requires_token(self):
+        self.assertTrue(is_loopback("127.0.0.1"))
+        self.assertTrue(is_loopback("localhost"))
+        self.assertTrue(is_loopback("::1"))
+        self.assertFalse(is_loopback("0.0.0.0"))
+        self.assertFalse(is_loopback("192.168.1.10"))
+        args = SimpleNamespace(
+            host="0.0.0.0", port=0, token=None, threads=4, timeout=5,
+            retries=0, delay=0, backend="urllib", proxy=None, cache_path=None,
+            cache_ttl=0, no_cache=True, history_path=None, no_history=True,
+            adaptive=False, per_host_limit=1, open_browser=False)
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            code = run_server(args, lambda text, _style: text)
+        self.assertEqual(code, 2)
+        self.assertIn("refusing", err.getvalue())
 
 
 if __name__ == "__main__":

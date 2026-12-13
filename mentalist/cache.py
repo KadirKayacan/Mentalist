@@ -16,6 +16,13 @@ from pathlib import Path
 from . import __version__
 
 
+def _lock_down(path: Path, mode: int) -> None:
+    try:
+        os.chmod(path, mode)
+    except OSError:
+        pass
+
+
 def cache_path() -> Path:
     base = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
     return base / "mentalist" / "cache.db"
@@ -33,8 +40,10 @@ class Cache:
             return
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
+            _lock_down(self.path.parent, 0o700)
             self.conn = sqlite3.connect(str(self.path), check_same_thread=False,
                                         timeout=10)
+            _lock_down(self.path, 0o600)
             self.conn.execute("PRAGMA journal_mode=WAL")
             self.conn.execute(
                 "CREATE TABLE IF NOT EXISTS cache ("
