@@ -1090,7 +1090,7 @@ class HybridClient:
                                           retries=retries)
             except ImportError as exc:
                 raise RuntimeError(
-                    "the httpx backend requires: pip install 'mentalist[speed]'"
+                    "the httpx backend requires: pip install 'httpx[http2]'"
                 ) from exc
         self.circuit_threshold = circuit_threshold
         self.circuit_enabled = circuit_enabled

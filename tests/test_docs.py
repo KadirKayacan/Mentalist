@@ -19,7 +19,7 @@ class DocsTests(unittest.TestCase):
     def test_index_links_and_features(self):
         index = (ROOT / "docs" / "index.md").read_text(encoding="utf-8")
         self.assertIn("# Mentalist", index)
-        self.assertIn("pipx install mentalist", index)
+        self.assertIn("github.com/KadirKayacan/Mentalist", index)
         self.assertIn("UNKNOWN", index)
         for link in ("install.md", "usage.md", "api.md", "mcp.md", "tui.md"):
             self.assertIn(link, index)

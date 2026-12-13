@@ -1,11 +1,12 @@
 # Homebrew formula
 
-The formula is generated from the published PyPI sdist; the generator also
-verifies the sdist checksum.
+The formula is generated from the sdist attached to a GitHub release; the
+generator downloads it and hashes the bytes it installs.
 
 ```bash
-python -m mentalist.homebrew 2.10.0 --output packaging/homebrew/mentalist.rb
-# latest release:
+python -m mentalist.homebrew 2.10.0 --github-release \
+  --output packaging/homebrew/mentalist.rb
+# latest PyPI release (legacy):
 python -m mentalist.homebrew --latest --output packaging/homebrew/mentalist.rb
 ```
 
@@ -35,7 +36,6 @@ brew install <owner>/mentalist/mentalist
 For an offline test:
 
 ```bash
-python -m mentalist.homebrew 2.10.0 \
-  --pypi-json fixture.json --sdist-file mentalist-2.10.0.tar.gz \
-  --output /tmp/mentalist.rb
+python -m mentalist.homebrew 2.10.0 --github-release \
+  --sdist-file mentalist-2.10.0.tar.gz --output /tmp/mentalist.rb
 ```

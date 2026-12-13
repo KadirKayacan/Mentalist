@@ -4,7 +4,7 @@
 people who would rather see `UNKNOWN` than a wrong answer.
 
 ```bash
-pipx install mentalist
+pipx install git+https://github.com/KadirKayacan/Mentalist.git
 mentalist torvalds
 ```
 

@@ -28,7 +28,7 @@ control = "auto"          # auto | all | off
 adaptive = true           # increase per-host delay after blocks
 per_host_limit = 2        # max concurrent requests per host
 processes = 1             # multi-process scanning (1 = off)
-# backend = "httpx"       # optional: pip install "mentalist[speed]"
+# backend = "httpx"       # optional: pip install "httpx[http2]"
 
 cache = true
 cache_ttl = 21600

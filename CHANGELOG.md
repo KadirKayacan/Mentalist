@@ -3,6 +3,8 @@
 ## 2.10.0
 
 ### Changed
+- Releases are now published on GitHub only: the release workflow attaches the
+  wheel and sdist, and Homebrew formulas are generated from the release sdist.
 - Renamed the project and package to **Mentalist**. The CLI is now
   `mentalist`; config, cache, history and plugin paths use `mentalist`, and
   environment variables use the `MENTALIST_` prefix.
@@ -15,7 +17,7 @@
   and output stay in the parent.
 - Deadline handling inside workers and clean pool termination on interrupt.
 - `processes` configuration key; `--doctor`/docs updated.
-- 2 additional tests (109 total, 2 skipped when httpx is absent).
+- 5 additional tests (112 total, 2 skipped when httpx is absent).
 
 ## 2.9.0
 ## 2.9.0

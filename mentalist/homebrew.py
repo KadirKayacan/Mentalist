@@ -1,15 +1,16 @@
-"""Generate a Homebrew formula from the published PyPI sdist.
+"""Generate a Homebrew formula from a GitHub release (or PyPI) sdist.
 
 Examples:
 
+    python -m mentalist.homebrew 2.6.0 --github-release \
+        --output packaging/homebrew/mentalist.rb
     python -m mentalist.homebrew 2.6.0 --output packaging/homebrew/mentalist.rb
     python -m mentalist.homebrew --latest --print
 
 For offline tests:
 
-    python -m mentalist.homebrew 2.6.0 \
-        --pypi-json fixture.json --sdist-file mentalist-2.6.0.tar.gz \
-        --output /tmp/mentalist.rb
+    python -m mentalist.homebrew 2.6.0 --github-release \
+        --sdist-file mentalist-2.6.0.tar.gz --output /tmp/mentalist.rb
 """
 
 from __future__ import annotations
@@ -26,7 +27,10 @@ from pathlib import Path
 
 PYPI_JSON = "https://pypi.org/pypi/mentalist/json"
 PYPI_VERSION = "https://pypi.org/pypi/mentalist/{version}/json"
-DEFAULT_HOMEPAGE = "https://pypi.org/project/mentalist/"
+GITHUB_REPO = "KadirKayacan/Mentalist"
+GITHUB_ASSET = ("https://github.com/{repo}/releases/download/"
+                "v{version}/mentalist-{version}.tar.gz")
+DEFAULT_HOMEPAGE = "https://github.com/KadirKayacan/Mentalist"
 
 TEMPLATE = """class Mentalist < Formula
   include Language::Python::Virtualenv
@@ -121,6 +125,34 @@ def download_sdist(url: str) -> Path:
     return tmp
 
 
+def github_asset_url(version: str, repo: str = GITHUB_REPO) -> str:
+    if not re.match(r"^\d+\.\d+\.\d+([.\-+][A-Za-z0-9.\-]+)?$", version):
+        raise FormulaError(f"invalid version: {version!r}")
+    if not re.match(r"^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                    repo):
+        raise FormulaError(f"invalid repository: {repo!r}")
+    return GITHUB_ASSET.format(repo=repo, version=version)
+
+
+def build_github_formula(version: str, sdist_file: str | None = None,
+                         repo: str = GITHUB_REPO,
+                         homepage: str = DEFAULT_HOMEPAGE) -> str:
+    """Build a formula that installs the sdist attached to a GitHub release."""
+    url = github_asset_url(version, repo)
+    if sdist_file:
+        path = Path(sdist_file)
+        if not path.is_file():
+            raise FormulaError(f"sdist not found: {path}")
+        digest = sha256_file(path)
+    else:
+        path = download_sdist(url)
+        try:
+            digest = sha256_file(path)
+        finally:
+            path.unlink(missing_ok=True)
+    return render_formula(version, url, digest, homepage)
+
+
 def build_formula(version: str | None, pypi_json: str | None = None,
                   sdist_file: str | None = None,
                   homepage: str = DEFAULT_HOMEPAGE) -> tuple[str, str]:
@@ -159,6 +191,10 @@ def main(argv=None) -> int:
                         help="mentalist version (default: query PyPI latest)")
     parser.add_argument("--latest", action="store_true",
                         help="use the latest version from PyPI")
+    parser.add_argument("--github-release", action="store_true",
+                        help="use the sdist attached to a GitHub release")
+    parser.add_argument("--repo", default=GITHUB_REPO,
+                        help=f"GitHub repository (default: {GITHUB_REPO})")
     parser.add_argument("--pypi-json", metavar="PATH",
                         help="use a saved PyPI JSON payload (offline)")
     parser.add_argument("--sdist-file", metavar="PATH",
@@ -172,8 +208,15 @@ def main(argv=None) -> int:
     if args.latest:
         args.version = None
     try:
-        formula, version = build_formula(args.version, args.pypi_json,
-                                         args.sdist_file, args.homepage)
+        if args.github_release:
+            if not args.version:
+                raise FormulaError("a version is required with --github-release")
+            formula = build_github_formula(args.version, args.sdist_file,
+                                           args.repo, args.homepage)
+            version = args.version
+        else:
+            formula, version = build_formula(args.version, args.pypi_json,
+                                             args.sdist_file, args.homepage)
     except FormulaError as exc:
         print(f"mentalist-homebrew: {exc}", file=sys.stderr)
         return 2

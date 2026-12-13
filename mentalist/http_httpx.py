@@ -2,7 +2,7 @@
 
 Install with:
 
-    pip install "mentalist[speed]"
+    pip install "httpx[http2]"
 
 Use with:
 

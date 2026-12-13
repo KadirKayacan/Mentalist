@@ -6,13 +6,20 @@
 - No runtime dependencies (`curl` is used automatically when available)
 - Optional: `windows-curses` on Windows for the TUI
 
-## pipx / pip
+## GitHub release (recommended)
 
 ```bash
-pipx install mentalist
-# or
-python3 -m pip install mentalist
+pipx install git+https://github.com/KadirKayacan/Mentalist.git
+# or pin a release tag:
+pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.10.0"
 mentalist --version
+```
+
+Every release also ships a wheel and an sdist:
+
+```bash
+python3 -m pip install \
+  https://github.com/KadirKayacan/Mentalist/releases/download/v2.10.0/mentalist-2.10.0-py3-none-any.whl
 ```
 
 ## From source
@@ -35,7 +42,7 @@ docker run --rm -i mentalist mcp
 
 ## Homebrew
 
-A tap formula is generated after the first PyPI release:
+A tap formula is generated from the sdist attached to each GitHub release:
 
 ```bash
 brew install <tap>/mentalist
@@ -44,7 +51,7 @@ brew install <tap>/mentalist
 To build from a locally generated formula:
 
 ```bash
-python -m mentalist.homebrew 2.10.0 --output mentalist.rb
+python -m mentalist.homebrew 2.10.0 --github-release --output mentalist.rb
 brew install --build-from-source ./mentalist.rb
 ```
 
@@ -55,7 +62,7 @@ See [Development](development.md) for the automation details.
 HTTP/2 and connection pooling via httpx:
 
 ```bash
-pip install "mentalist[speed]"
+pip install "httpx[http2]"
 mentalist torvalds --backend httpx
 ```
 

@@ -136,7 +136,7 @@ def run_doctor(args, paint: core.Palette) -> int:
         import httpx
         add("OK", "httpx", httpx.__version__)
     except ImportError:
-        add("WARN", "httpx", "not installed (optional: pip install 'mentalist[speed]')")
+        add("WARN", "httpx", "not installed (optional: pip install 'httpx[http2]')")
 
     try:
         from .cache import cache_path

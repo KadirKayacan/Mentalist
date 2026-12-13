@@ -345,7 +345,7 @@ def parse_args(argv):
     args.per_host_limit = max(1, min(int(args.per_host_limit or 2), 8))
     args.processes = max(1, min(int(args.processes or 1), 16))
     if args.backend == "httpx" and importlib.util.find_spec("httpx") is None:
-        die("--backend httpx requires httpx: pip install 'mentalist[speed]'")
+        die("--backend httpx requires httpx: pip install 'httpx[http2]'")
     return args
 
 

@@ -7,8 +7,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from mentalist.homebrew import (  # noqa: E402
-    FormulaError, build_formula, main, render_formula, select_sdist,
-    sha256_file,
+    FormulaError, build_formula, build_github_formula, github_asset_url, main,
+    render_formula, select_sdist, sha256_file,
 )
 
 
@@ -63,6 +63,34 @@ class HomebrewTests(unittest.TestCase):
         meta.write_text(json.dumps(bad), encoding="utf-8")
         with self.assertRaises(FormulaError):
             build_formula("2.6.0", str(meta), str(self.sdist))
+
+    def test_github_asset_url(self):
+        url = github_asset_url("2.6.0")
+        self.assertEqual(
+            url,
+            "https://github.com/KadirKayacan/Mentalist/releases/download/"
+            "v2.6.0/mentalist-2.6.0.tar.gz")
+        with self.assertRaises(FormulaError):
+            github_asset_url("../evil")
+        with self.assertRaises(FormulaError):
+            github_asset_url("2.6.0", repo="../evil")
+
+    def test_build_github_formula_offline(self):
+        formula = build_github_formula("2.6.0", sdist_file=str(self.sdist))
+        self.assertIn("class Mentalist < Formula", formula)
+        self.assertIn(self.digest, formula)
+        self.assertIn("releases/download/v2.6.0/", formula)
+        self.assertIn('homepage "https://github.com/KadirKayacan/Mentalist"',
+                      formula)
+
+    def test_main_github_release(self):
+        out = self.dir / "mentalist.rb"
+        code = main(["2.6.0", "--github-release",
+                     "--sdist-file", str(self.sdist), "--output", str(out)])
+        self.assertEqual(code, 0)
+        self.assertIn("releases/download/v2.6.0/",
+                      out.read_text(encoding="utf-8"))
+        self.assertEqual(main(["--github-release"]), 2)
 
     def test_main_writes_formula(self):
         meta = self.dir / "pypi.json"

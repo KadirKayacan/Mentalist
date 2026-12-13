@@ -62,15 +62,17 @@ Tagging `v*` triggers `.github/workflows/release.yml`:
 1. tests
 2. sdist + wheel
 3. `twine check`
-4. GitHub release
-5. PyPI trusted publishing (`environment: pypi` must be configured)
+4. GitHub release with both artifacts attached
+
+The release is GitHub-only; no PyPI credentials or environments are required.
 
 ## Homebrew
 
-After a PyPI release, generate the formula:
+After a GitHub release (the sdist is attached as an asset), generate the formula:
 
 ```bash
-python -m mentalist.homebrew 2.10.0 --output packaging/homebrew/mentalist.rb
+python -m mentalist.homebrew 2.10.0 --github-release \
+  --output packaging/homebrew/mentalist.rb
 ```
 
 The `homebrew` workflow can push it to a tap if `HOMEBREW_TAP_REPO` and

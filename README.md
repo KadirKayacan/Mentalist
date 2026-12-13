@@ -92,7 +92,7 @@ karşılaştırılarak yazıldı. Discourse topluluklarında yerleşik `system` 
 * Cloudflare/anti-bot tespiti → `UNKNOWN`
 * Gerektiğinde otomatik `curl` yedeği (farklı TLS/HTTP2 parmak izi)
 * API tabanlı siteler: Wikipedia/Wikimedia, AniList, Kitsu, Minecraft, DMOJ, Letterboxd RSS…
-* Paketlenebilir: `pipx install .`, `python -m mentalist`, Docker
+* Paketlenebilir: `pipx install <repo>`, `python -m mentalist`, Docker
 * Yerel tarama geçmişi (SQLite) ve `--diff` ile değişiklik takibi
 * Kendi kendine yeten **HTML rapor** (`--html`)
 * `--watch` modu + Slack / Discord / Telegram / generic webhook bildirimleri
@@ -105,17 +105,26 @@ karşılaştırılarak yazıldı. Discourse topluluklarında yerleşik `system` 
 * `--deadline`, iptal, ETA'lı ilerleme ve **streaming JSONL**
 * `--doctor --deep` ile canlı kural sağlığı kontrolü
 * Host-bazlı zamanlayıcı ve adaptif hız sınırı
-* Opsiyonel **httpx / HTTP2** backend (`pip install 'mentalist[speed]'`)
+* Opsiyonel **httpx / HTTP2** backend (`pip install 'httpx[http2]'`)
 * **Site kural paketleri**: export, SHA-256 doğrulamalı update, info/remove
 * **Çok işlemli tarama** (`--processes N`)
 
 ## Kurulum
 
-### pipx / pip (önerilen)
+### GitHub'dan kurulum (önerilen)
 
 ```bash
-pipx install .        # veya: python3 -m pip install .
+pipx install git+https://github.com/KadirKayacan/Mentalist.git
+# veya sürüm sabitleyerek:
+pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.10.0"
 mentalist --version
+```
+
+Her sürümde wheel ve sdist GitHub Releases'e eklenir:
+
+```bash
+python3 -m pip install \
+  https://github.com/KadirKayacan/Mentalist/releases/download/v2.10.0/mentalist-2.10.0-py3-none-any.whl
 ```
 
 ### Kaynaktan
@@ -604,7 +613,7 @@ probing ve doğrulama ana süreçte kalır. `--processes` varsayılan olarak kap
 İsteğe bağlı `httpx` backend'i HTTP/2 ve bağlantı havuzu kullanır:
 
 ```bash
-pip install "mentalist[speed]"
+pip install "httpx[http2]"
 mentalist torvalds --backend httpx
 ```
 
@@ -758,7 +767,7 @@ Kural yanlışsa `--selftest` **FAIL** verir. Yeni bir kural eklediğinizde
 ## Geliştirme
 
 ```bash
-python3 -m unittest discover -s tests -v   # 109 çevrimdışı test
+python3 -m unittest discover -s tests -v   # 112 çevrimdışı test
 python3 -m mentalist --selftest              # canlı kural testi (ağ gerekir)
 python3 -m mentalist --doctor
 python3 -m ruff check .

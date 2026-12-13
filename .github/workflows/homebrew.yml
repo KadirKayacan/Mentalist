@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "mentalist version (e.g. 2.6.0)"
+        description: "mentalist version (e.g. 2.10.0)"
         required: true
 
 jobs:
@@ -29,16 +29,17 @@ jobs:
             echo "version is required"
             exit 1
           fi
-          # The release workflow may still be publishing to PyPI.
-          for attempt in $(seq 1 30); do
-            if python -m mentalist.homebrew "$VERSION" --output mentalist.rb; then
+          # Release assets are uploaded in the same run; retry briefly on 404.
+          for attempt in $(seq 1 20); do
+            if python -m mentalist.homebrew "$VERSION" --github-release \
+                --output mentalist.rb; then
               break
             fi
-            if [ "$attempt" -eq 30 ]; then
-              echo "PyPI did not serve mentalist ${VERSION} in time"
+            if [ "$attempt" -eq 20 ]; then
+              echo "GitHub release asset for mentalist ${VERSION} is unavailable"
               exit 1
             fi
-            echo "waiting for PyPI (attempt ${attempt}/30)…"
+            echo "waiting for release asset (attempt ${attempt}/20)…"
             sleep 15
           done
       - name: Push to tap
