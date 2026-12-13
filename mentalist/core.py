@@ -126,6 +126,7 @@ class Site:
     timeout: float | None = None
     generic_found: bool = True  # 2xx without an explicit found rule => FOUND
     recheck_title: bool = False  # retry a title-based NOT_FOUND once
+    recheck_unknown: bool = False  # retry a third-party UNKNOWN a few times
     third_party: bool = False
     experimental: bool = False
     note: str = ""
@@ -263,6 +264,7 @@ SITES = [
     S("Smule", "https://r.jina.ai/https://www.smule.com/{u}", "music",
       found_title=(r"'s on Smule",), nf_title=(r"Page Not Found",),
       generic_found=False, confidence="medium", third_party=True,
+      recheck_unknown=True,
       note="via r.jina.ai reader (Cloudflare); may return UNKNOWN",
       test_found="smule", test_missing="zzq9nope7t2"),
 
@@ -755,7 +757,7 @@ SITES = [
     S("Facebook", "https://r.jina.ai/https://www.facebook.com/{u}", "social",
       found_body=(r"Title:\s*(?!\s*(?:Log into Facebook|Just a moment|"
                    r"Attention Required|Page Not Found|Oops|404))[^\n]{2,}",),
-      generic_found=False, third_party=True,
+      generic_found=False, third_party=True, recheck_unknown=True,
       confidence="medium", timeout=35.0,
       note="via r.jina.ai; login walls => UNKNOWN",
       test_found="zuck", test_missing="zzq9nope7t2xyz"),
@@ -1369,6 +1371,14 @@ def scan_one(username: str, site: Site, client) -> Result:
             status, evidence, conf = UNKNOWN, evidence2 + " [recheck]", conf2
         else:
             evidence += " [recheck]"
+    if site.recheck_unknown and status == UNKNOWN:
+        for _ in range(2):
+            time.sleep(0.8 + random.random() * 0.7)
+            second = client.request(req_site, url)
+            status2, evidence2, conf2 = detect(site, second)
+            if status2 != UNKNOWN:
+                status, evidence, conf = status2, evidence2 + " [recheck]", conf2
+                break
     display_tpl = DISPLAY_URLS.get(site.name)
     display_url = (display_tpl.replace("{u}", quoted)
                    if display_tpl else (resp.url or url))

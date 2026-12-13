@@ -73,6 +73,23 @@ class RecheckTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
 
 
+class UnknownRecheckTests(unittest.TestCase):
+    def test_third_party_unknown_is_rechecked(self):
+        calls = []
+
+        class Client:
+            def request(self, site, url):
+                calls.append(url)
+                if len(calls) == 1:
+                    return resp(200, "", "Log into Facebook", url)
+                return resp(200, "Title: Kadir Kayacan", "", url)
+
+        result = u.scan_one("kadirkayacan", site("facebook"), Client())
+        self.assertEqual(result.status, u.FOUND)
+        self.assertIn("[recheck]", result.evidence)
+        self.assertGreaterEqual(len(calls), 2)
+
+
 class AntiBot(unittest.TestCase):
     def test_cloudflare_403_is_unknown(self):
         st, _, _ = u.detect(site("github"), resp(

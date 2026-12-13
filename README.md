@@ -24,7 +24,7 @@ available it is used automatically as a fallback HTTP engine.
 ```
 $ ./mentalist.py torvalds
 
-  mentalist 2.12.0  ·  414 sites  ·  2026-12-13 16:30
+  mentalist 2.12.1  ·  414 sites  ·  2026-12-13 16:30
 
   torvalds  ·  77 found  ·  414 sites checked
 
@@ -120,7 +120,7 @@ time.
 ```bash
 pipx install git+https://github.com/KadirKayacan/Mentalist.git
 # or pin a release:
-pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.12.0"
+pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.12.1"
 mentalist --version
 ```
 
@@ -128,7 +128,7 @@ Every release attaches a wheel and an sdist to GitHub Releases:
 
 ```bash
 python3 -m pip install \
-  https://github.com/KadirKayacan/Mentalist/releases/download/v2.12.0/mentalist-2.12.0-py3-none-any.whl
+  https://github.com/KadirKayacan/Mentalist/releases/download/v2.12.1/mentalist-2.12.1-py3-none-any.whl
 ```
 
 ### From source
@@ -169,7 +169,7 @@ brew install <tap>/mentalist
 Generate a formula locally:
 
 ```bash
-python -m mentalist.homebrew 2.12.0 --github-release --output mentalist.rb
+python -m mentalist.homebrew 2.12.1 --github-release --output mentalist.rb
 brew install --build-from-source ./mentalist.rb
 ```
 
@@ -809,7 +809,7 @@ add a synthetic test under `tests/test_detection.py`.
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v   # 126 offline tests
+python3 -m unittest discover -s tests -v   # 127 offline tests
 python3 -m mentalist --selftest              # live rule test (needs network)
 python3 -m mentalist --doctor
 python3 -m ruff check .

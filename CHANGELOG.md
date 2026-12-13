@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.12.1
+
+### Changed
+
+- Reader-backed **Facebook** and **Smule** checks retry an `UNKNOWN` result up
+  to two times. Their sites intermittently show a login wall or Cloudflare
+  challenge; a real profile is now found more often, while challenges still
+  return `UNKNOWN` instead of a false result.
+- 127 offline tests.
+
+## 2.12.0
 ## 2.12.0
 
 ### Added
