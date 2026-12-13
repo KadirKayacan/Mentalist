@@ -1,5 +1,10 @@
 # Mentalist
 
+[![CI](https://github.com/KadirKayacan/Mentalist/actions/workflows/ci.yml/badge.svg)](https://github.com/KadirKayacan/Mentalist/actions/workflows/ci.yml)
+[![Docs](https://github.com/KadirKayacan/Mentalist/actions/workflows/docs.yml/badge.svg)](https://kadirkayacan.github.io/Mentalist/)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://github.com/KadirKayacan/Mentalist)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **Mentalist** — terminal tabanlı, **doğrulanmış** kullanıcı adı araması. Sherlock/maigret tarzında çalışır ama
 tek bir HTTP durum koduna bakıp tahmin yürütmez: her site için gerçek davranış ölçülerek
 yazılmış bir tespit kuralı taşır. Emin olamadığında **UNKNOWN** der — asla yanlış
@@ -116,7 +121,7 @@ mentalist --version
 ### Kaynaktan
 
 ```bash
-git clone <repo> Mentalist
+git clone https://github.com/KadirKayacan/Mentalist.git
 cd Mentalist
 python3 -m mentalist --version
 ./mentalist.py --version      # uyumluluk başlatıcısı

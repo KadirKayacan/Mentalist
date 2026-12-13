@@ -18,7 +18,7 @@ mentalist --version
 ## From source
 
 ```bash
-git clone <repo> Mentalist
+git clone https://github.com/KadirKayacan/Mentalist.git
 cd Mentalist
 python3 -m mentalist --version
 ./mentalist.py --version   # compatibility launcher
