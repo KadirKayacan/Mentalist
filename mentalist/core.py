@@ -110,12 +110,14 @@ class Site:
     nf_url: tuple = ()          # regex matched against every URL in the chain
     nf_body: tuple = ()         # regex matched against the visible text
     nf_title: tuple = ()        # regex matched against <title>
+    nf_html: tuple = ()         # regex matched against raw HTML
     nf_max_len: int = 0         # text shorter than this => not found
     # "found" signals (checked after every not-found signal)
     found_status: tuple = (200,)
     found_url: tuple = ()
     found_body: tuple = ()
     found_title: tuple = ()
+    found_html: tuple = ()      # regex matched against raw HTML
     # behaviour
     method: str = "GET"
     headers: tuple = ()         # ((name, value), ...)
@@ -213,8 +215,8 @@ SITES = [
       headers=(("Accept", "application/json"),),
       test_found="bsky.app", test_missing="zzq9nope7t2.bsky.social"),
     S("Telegram", "https://t.me/{u}", "social",
-      nf_title=(r"^Telegram:\s*Contact\b",),
-      found_title=(r"^Telegram:\s*View\b",), generic_found=False,
+      nf_body=(r"you can contact\s+@\w+\s+right away",),
+      found_html=(r'class="tgme_page_title"',), generic_found=False,
       test_found="durov", test_missing="zzq9nope7t2"),
     S("Mastodon", "https://mastodon.social/@{u}", "social",
       test_found="Gargron", test_missing="zzq9nope7t2"),
@@ -1282,6 +1284,13 @@ def detect(site: Site, resp: Response) -> tuple[str, str, str]:
         if resp.title and re.search(rx, resp.title, re.I):
             return NOT_FOUND, f"title: {resp.title!r}", "high"
 
+    # Raw-HTML markers are used when the visible/DOM title is unreliable
+    # (e.g. Telegram user pages). A found marker is checked before text
+    # markers because missing pages can contain similar boilerplate text.
+    for rx in site.found_html:
+        if _rev(rx, resp.text):
+            return FOUND, "HTML profile marker", "high"
+
     for rx in site.nf_body:
         if _rev(rx, text):
             return NOT_FOUND, f"page says: {_snippet(rx_client(rx, text))}", "high"
@@ -1311,6 +1320,10 @@ def detect(site: Site, resp: Response) -> tuple[str, str, str]:
     for rx in site.found_body:
         if _rev(rx, text):
             return FOUND, f"page marker: {_snippet(rx_client(rx, text))}", "high"
+
+    for rx in site.nf_html:
+        if _rev(rx, resp.text):
+            return NOT_FOUND, "HTML missing marker", "high"
 
     if resp.status in site.found_status and site.generic_found:
         return FOUND, f"HTTP {resp.status}", site.confidence

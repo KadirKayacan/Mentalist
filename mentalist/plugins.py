@@ -21,12 +21,12 @@ from . import core
 log = logging.getLogger("mentalist.plugins")
 
 TUPLE_FIELDS = {
-    "nf_status", "nf_url", "nf_body", "nf_title",
-    "found_status", "found_url", "found_body", "found_title",
+    "nf_status", "nf_url", "nf_body", "nf_title", "nf_html",
+    "found_status", "found_url", "found_body", "found_title", "found_html",
 }
 REGEX_FIELDS = {
-    "nf_url", "nf_body", "nf_title", "found_url", "found_body",
-    "found_title", "user_pattern",
+    "nf_url", "nf_body", "nf_title", "nf_html", "found_url", "found_body",
+    "found_title", "found_html", "user_pattern",
 }
 SITE_FIELDS = {f.name for f in fields(core.Site)}
 PLUGIN_FIELDS = SITE_FIELDS | {"display_url"}

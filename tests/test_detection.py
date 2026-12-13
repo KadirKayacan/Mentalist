@@ -56,6 +56,20 @@ class StatusRules(unittest.TestCase):
         self.assertEqual(u.detect(site("github"), r)[0], u.ERROR)
 
 
+class HtmlSignalTests(unittest.TestCase):
+    def test_telegram_user_and_missing(self):
+        real = resp(
+            200, '<div class="tgme_page_title"><span>Durov</span></div>'
+            "<p>If you have Telegram, you can contact Durov right away.</p>",
+            "Telegram: Contact @durov", "https://t.me/durov")
+        missing = resp(
+            200, "<p>If you have Telegram, you can contact @zzq9nope7t2 "
+            "right away.</p>", "Telegram: Contact @zzq9nope7t2",
+            "https://t.me/zzq9nope7t2")
+        self.assertEqual(u.detect(site("telegram"), real)[0], u.FOUND)
+        self.assertEqual(u.detect(site("telegram"), missing)[0], u.NOT_FOUND)
+
+
 class RecheckTests(unittest.TestCase):
     def test_title_not_found_is_rechecked(self):
         calls = []
@@ -117,8 +131,10 @@ class AntiBot(unittest.TestCase):
 
 class MarkerRules(unittest.TestCase):
     def test_telegram_found_and_missing(self):
-        found = resp(200, "You can view and join Pavel Durov right away.",
-                     "Telegram: View @durov", "https://t.me/durov")
+        found = resp(
+            200, '<div class="tgme_page_title">Pavel Durov</div>'
+            " You can view and join Pavel Durov right away.",
+            "Telegram: View @durov", "https://t.me/durov")
         missing = resp(200, "If you have Telegram, you can contact @x right away.",
                        "Telegram: Contact @zzq9nope7t2", "https://t.me/zzq9nope7t2")
         self.assertEqual(u.detect(site("telegram"), found)[0], u.FOUND)

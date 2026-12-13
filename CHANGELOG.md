@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.12.2
+
+### Fixed
+
+- **Telegram** user pages were wrongly classified as `NOT_FOUND`: Telegram uses
+  `Telegram: Contact @user` for both existing users and missing names.
+- Added raw-HTML signals (`found_html`, `nf_html`) to the detection engine and
+  plugin format. The Telegram rule now looks for the profile title block and
+  uses the "you can contact @user right away" text for missing users.
+- Compared with Sherlock for `lambertdefacer`: Telegram was the only real miss.
+  Sherlock's 7Cups, Bandcamp, F3.cool, Houzz, Trakt and Twitch results were
+  challenge pages, 404s, a parked domain or a generic shell.
+
+### Changed
+
+- 128 offline tests.
+
+## 2.12.1
 ## 2.12.1
 
 ### Changed
