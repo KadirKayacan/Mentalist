@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   release:
@@ -30,3 +31,7 @@ jobs:
         with:
           files: dist/*
           generate_release_notes: true
+      - name: Trigger Homebrew formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run homebrew.yml -f "version=${GITHUB_REF_NAME#v}"
