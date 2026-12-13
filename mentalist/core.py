@@ -77,6 +77,19 @@ CHALLENGE_TITLES = (
     "too many requests",
     "rate limit",
     "rate-limit",
+    "client challenge",
+    "confirm you are human",
+    "verify you are human",
+    "security verification",
+    "connection is secure",
+)
+CHALLENGE_TEXT = (
+    "enable javascript and cookies to continue",
+    "checking if the site connection is secure",
+    "performing security verification",
+    "verify you are human",
+    "confirm you are human",
+    "checking your browser before accessing",
 )
 BLOCK_STATUSES = (202, 401, 403, 429, 451, 503, 999)
 LOGIN_URL_RE = (r"/(?:sign_in|signin|log_in|login|log-in|users/sign_in)"
@@ -341,9 +354,13 @@ SITES = [
       test_found="kickstarter", test_missing="zzq9nope7t2"),
     S("Couchsurfing", "https://www.couchsurfing.com/people/{u}", "social",
       test_found="couchsurfing", test_missing="zzq9nope7t2"),
-    S("Pinterest", "https://www.pinterest.com/{u}/", "social",
-      nf_max_len=400, confidence="medium",
-      note="missing profiles return a ~200-char JS shell",
+    S("Pinterest",
+      "https://www.pinterest.com/oembed.json?url=https://www.pinterest.com/{u}/",
+      "social",
+      nf_status=(400,), nf_body=(r"Url was not found",),
+      headers=(("Accept", "application/json"),),
+      confidence="high", generic_found=True,
+      note="oEmbed API: 200 with author data, 400 when the profile is missing",
       test_found="pinterest", test_missing="zzq9nope7t2"),
     S("9GAG", "https://9gag.com/u/{u}", "social",
       test_found="9gag", test_missing="zzq9nope7t2"),
@@ -686,6 +703,13 @@ SITES = [
       nf_status=(404,), confidence="medium",
       note="999 = no public profile or throttled => UNKNOWN",
       test_found="williamhgates", test_missing="zzq9nope7t2xyz"),
+    S("YouNow",
+      "https://api.younow.com/php/api/broadcast/info/user={u}/", "video",
+      nf_body=(r"No users found",),
+      headers=(("Accept", "application/json"),),
+      confidence="high",
+      note="API probe: missing users return errorMsg 'No users found'",
+      test_found="blue", test_missing="zzq9nope7t2"),
     S("Vimeo", "https://vimeo.com/api/v2/{u}/info.json", "video",
       headers=(("Accept", "application/json"),),
       test_found="staff", test_missing="zzq9nope7t2"),
@@ -798,6 +822,8 @@ DISPLAY_URLS = {
     "Facebook": "https://www.facebook.com/{u}",
     "Spotify": "https://open.spotify.com/user/{u}",
     "Behance": "https://www.behance.net/{u}",
+    "Pinterest": "https://www.pinterest.com/{u}/",
+    "YouNow": "https://www.younow.com/{u}/",
 }
 # aliases users may type
 ALIASES = {
@@ -1180,7 +1206,8 @@ def is_blocked(resp: Response) -> bool:
             title = m.group(1).lower()
     if any(t in title for t in CHALLENGE_TITLES):
         return True
-    return False
+    text = (resp.text or "")[:1200].lower()
+    return any(t in text for t in CHALLENGE_TEXT)
 
 
 def _rev(pattern, text):

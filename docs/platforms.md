@@ -1,6 +1,6 @@
 # Platforms
 
-**410 platforms** (227 curated + 183 extended) plus runtime plugin packs.
+**411 platforms** (228 curated + 183 extended) plus runtime plugin packs.
 See the full list with:
 
 ```bash
@@ -19,7 +19,7 @@ mentalist --list-sites -c security
 | gaming | 26 | Steam, Chess.com, Lichess, osu!, Speedrun.com, GOG, Minecraft |
 | security | 20 | TryHackMe, HackerOne, Bugcrowd, CyberDefenders, Infosec Exchange, Privacy Guides |
 | music | 20 | SoundCloud, Bandcamp, Last.fm, Spotify, Mixcloud, Podbean |
-| video | 10 | YouTube, Twitch, Rumble, Dailymotion, Vimeo, PeerTube |
+| video | 11 | YouTube, Twitch, Rumble, Dailymotion, Vimeo, PeerTube |
 | other | 113 | LinkedIn, Patreon, Gumroad, Calendly, Wikipedia family, Kickstarter |
 
 ## Adding a platform

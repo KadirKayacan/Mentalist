@@ -10,7 +10,7 @@ Sherlock/maigret, but never guesses from a single HTTP status code: every site
 carries a detection rule written by measuring real behaviour. When it cannot be
 sure, it returns **UNKNOWN** — it never produces a wrong "found / not found".
 
-**410 platforms** — 227 curated and 183 extended sites. By default only
+**411 platforms** — 228 curated and 183 extended sites. By default only
 platforms with an **existing account** are shown; use `--all` to see every
 result.
 
@@ -24,9 +24,9 @@ available it is used automatically as a fallback HTTP engine.
 ```
 $ ./mentalist.py torvalds
 
-  mentalist 2.11.0  ·  410 sites  ·  2026-12-13 16:30
+  mentalist 2.11.1  ·  411 sites  ·  2026-12-13 16:30
 
-  torvalds  ·  72 found  ·  410 sites checked
+  torvalds  ·  73 found  ·  411 sites checked
 
   ┌──────────────┬──────────┬──────────────────────────────────────────────────┐
   │ SITE         │ CATEGORY │ URL                                              │
@@ -41,8 +41,8 @@ $ ./mentalist.py torvalds
   + 316 not found · 22 unknown hidden   (--all to show every site)
 
   ┌─ Summary ─────────────────────────────────────────────────┐
-  │  ✔ 72 found   ✘ 316 not found   ? 22 unknown              │
-  │  410 sites · 410 checks · 45.2s · 10 threads · 9.1 req/s  │
+  │  ✔ 73 found   ✘ 316 not found   ? 22 unknown              │
+  │  411 sites · 411 checks · 45.4s · 10 threads · 9.1 req/s  │
   └───────────────────────────────────────────────────────────┘
 ```
 
@@ -76,7 +76,7 @@ time.
 
 ## Features
 
-* 410 platforms (227 curated + 183 extended)
+* 411 platforms (228 curated + 183 extended)
 * **FOUND-only output by default**; `--all` shows everything
 * `FOUND` / `NOT_FOUND` / `UNKNOWN` / `ERROR` / `SKIPPED` states
 * Boxed table, colours, clickable URLs (OSC-8), live progress
@@ -120,7 +120,7 @@ time.
 ```bash
 pipx install git+https://github.com/KadirKayacan/Mentalist.git
 # or pin a release:
-pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.11.0"
+pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.11.1"
 mentalist --version
 ```
 
@@ -128,7 +128,7 @@ Every release attaches a wheel and an sdist to GitHub Releases:
 
 ```bash
 python3 -m pip install \
-  https://github.com/KadirKayacan/Mentalist/releases/download/v2.11.0/mentalist-2.11.0-py3-none-any.whl
+  https://github.com/KadirKayacan/Mentalist/releases/download/v2.11.1/mentalist-2.11.1-py3-none-any.whl
 ```
 
 ### From source
@@ -169,7 +169,7 @@ brew install <tap>/mentalist
 Generate a formula locally:
 
 ```bash
-python -m mentalist.homebrew 2.11.0 --github-release --output mentalist.rb
+python -m mentalist.homebrew 2.11.1 --github-release --output mentalist.rb
 brew install --build-from-source ./mentalist.rb
 ```
 
@@ -631,7 +631,7 @@ and uncontrolled parallel load on one server. `--per-host-limit 1` makes scannin
 fully sequential. The per-host delay starts at `--delay` and grows
 **adaptively** (up to 30 s) on 429/403/5xx, then decays on successful responses
 (`--no-adaptive` disables this). 429/5xx responses are retried with
-`Retry-After` support (`--retries`, default 1). 410 sites are typically scanned
+`Retry-After` support (`--retries`, default 1). 411 sites are typically scanned
 in 40–70 seconds.
 
 With `--processes N`, host groups are distributed across N worker processes;
@@ -647,11 +647,11 @@ pip install "httpx[http2]"
 mentalist torvalds --backend httpx
 ```
 
-## Covered sites (410)
+## Covered sites (411)
 
 Full list and categories: `./mentalist.py --list-sites`.
 
-The sections below list the 227 curated platforms. The 183 **extended** sites
+The sections below list the 228 curated platforms. The 183 **extended** sites
 (Mastodon/Lemmy instances, forums, marketplaces and regional networks) are
 included by default; every extended rule was derived by probing a real account and
 two random accounts. Use `--list-sites` for the complete list.
@@ -695,8 +695,8 @@ Minecraft, GOG.
 SoundCloud, Bandcamp, Last.fm, Genius, Hearthis, Podbean, Audiomack, Mixcloud, Podomatic,
 **Spotify**.
 
-### 🎬 Video (7)
-YouTube, Twitch, Rumble, Dailymotion, Tenor, PeerTube, **Vimeo**.
+### 🎬 Video (8)
+YouTube, Twitch, Rumble, Dailymotion, Tenor, PeerTube, **YouNow**, **Vimeo**.
 
 ### 📚 Other (57)
 **LinkedIn**, Patreon, Gumroad, About.me, Linktree, Lnk.bio, Bio.link, Stan, Calendly, Cal.com,
@@ -809,7 +809,7 @@ add a synthetic test under `tests/test_detection.py`.
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v   # 119 offline tests
+python3 -m unittest discover -s tests -v   # 121 offline tests
 python3 -m mentalist --selftest              # live rule test (needs network)
 python3 -m mentalist --doctor
 python3 -m ruff check .

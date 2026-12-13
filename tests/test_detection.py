@@ -170,14 +170,37 @@ class MarkerRules(unittest.TestCase):
                         (200, "https://app.thestorygraph.com/users/sign_in")])
         self.assertEqual(u.detect(site("storygraph"), r)[0], u.UNKNOWN)
 
-    def test_pinterest_bare_shell(self):
-        soft = resp(200, "Skip to content Explore Log in Sign up", "",
+    def test_pinterest_oembed(self):
+        soft = resp(400, '{"error":"Url was not found: '
+                    'https://www.pinterest.com/x/"}', "",
+                    "https://www.pinterest.com/oembed.json?url="
                     "https://www.pinterest.com/x/")
-        real = resp(200, "Pinterest (pinterest) - Profile " + "pin " * 300,
-                    "Pinterest (pinterest) - Profile | Pinterest",
-                    "https://www.pinterest.com/pinterest/")
+        real = resp(200, '{"version":"1.0","type":"rich",'
+                    '"provider_name":"Pinterest","author_name":"Kadir",'
+                    '"author_url":"https://www.pinterest.com/kadirkayacan/"}',
+                    "", "https://www.pinterest.com/oembed.json?url="
+                    "https://www.pinterest.com/kadirkayacan/")
         self.assertEqual(u.detect(site("pinterest"), soft)[0], u.NOT_FOUND)
         self.assertEqual(u.detect(site("pinterest"), real)[0], u.FOUND)
+
+    def test_younow_api(self):
+        none = resp(200, '{"errorCode":102,"errorMsg":"No users found"}', "",
+                    "https://api.younow.com/php/api/broadcast/info/user=x/")
+        real = resp(200, '{"errorCode":206,"userId":23838844,"errorMsg":'
+                    '"Broadcaster is unable to receive gifts at this time"}', "",
+                    "https://api.younow.com/php/api/broadcast/info/"
+                    "user=kadirkayacan/")
+        self.assertEqual(u.detect(site("younow"), none)[0], u.NOT_FOUND)
+        self.assertEqual(u.detect(site("younow"), real)[0], u.FOUND)
+
+    def test_challenge_pages_are_unknown(self):
+        for title, body in (("Client Challenge", ""),
+                            ("Let's confirm you are human", ""),
+                            ("", "Enable JavaScript and cookies to continue")):
+            with self.subTest(title=title, body=body):
+                st, _, _ = u.detect(site("github"), resp(
+                    200, body, title, "https://github.com/someuser"))
+                self.assertEqual(st, u.UNKNOWN)
 
     def test_minecraft_api(self):
         none = resp(404, '{"path":"/users/profiles/minecraft/x"}', "",

@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.11.1
+
+### Fixed
+
+- **Pinterest** now uses the oEmbed endpoint (`/oembed.json?url=...`): a 200
+  response with author data means FOUND, a 400 "Url was not found" means
+  NOT_FOUND. The old JS-shell length heuristic missed real profiles.
+- **YouNow** is back in the catalog using its JSON API; missing users return
+  `errorMsg: "No users found"` with HTTP 200.
+- Challenge pages such as `Client Challenge`, "Let's confirm you are human" and
+  "Enable JavaScript and cookies to continue" are now classified as `UNKNOWN`
+  instead of FOUND/NOT_FOUND. This prevents the false positives Sherlock
+  reports on Bandcamp, Houzz, Trakt, 7Cups and parked domains.
+
+### Changed
+
+- 411 platforms (228 curated + 183 extended); 121 offline tests.
+- Verified against Sherlock for `kadirkayacan`: Mentalist now finds Pinterest
+  and YouNow, while the remaining Sherlock hits were challenge pages or parked
+  domains.
+
+## 2.11.0
 ## 2.11.0
 
 ### Added
