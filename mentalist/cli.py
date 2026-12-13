@@ -86,6 +86,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--strict", action=argparse.BooleanOptionalAction,
                    help="verify every FOUND with a control user and a second "
                         "request (default: on)")
+    p.add_argument("--full", "--all-sites", dest="full", action="store_true",
+                   help="load the full 11k Maigret-derived catalog "
+                        "(slow; default: curated 414)")
 
     p.add_argument("--json", metavar="PATH", help="write full results as JSON")
     p.add_argument("--csv", metavar="PATH", help="write results as CSV")
@@ -236,7 +239,7 @@ def parse_args(argv):
         threads=cfg["threads"], timeout=cfg["timeout"], retries=cfg["retries"],
         delay=cfg["delay"], backend=cfg["backend"], proxy=cfg["proxy"],
         proxy_file=cfg["proxy_file"], control=cfg["control"],
-        strict=cfg["strict"],
+        strict=cfg["strict"], full=cfg["full"],
         cache_ttl=cfg["cache_ttl"], circuit_breaker=cfg["circuit_breaker"],
         adaptive=cfg["adaptive"], per_host_limit=cfg["per_host_limit"],
         processes=cfg["processes"],
@@ -266,6 +269,14 @@ def parse_args(argv):
     if args.strict:
         args.verify = True
         args.control = "all"
+    if args.full:
+        from .catalog import load_full_catalog
+        try:
+            added = load_full_catalog()
+        except RuntimeError as exc:
+            die(str(exc))
+        log.info("full catalog: %d sites added (%d total)", added,
+                 len(core.SITES))
 
     args.usernames = list(dict.fromkeys(args.usernames))
     if args.file:

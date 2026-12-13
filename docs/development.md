@@ -63,6 +63,18 @@ random users are skipped. Status-only rules get `medium` confidence; title,
 body and redirect rules get `high`. The generated report is written to
 `/tmp/sherlock-report.json` and `/tmp/extended-validation.json`.
 
+## Full catalog
+
+The 11k full catalog is generated from Maigret's `resources/data.json`:
+
+```bash
+python tools/import_maigret.py --output mentalist/data/maigret.json.gz
+```
+
+The pack is loaded lazily by `mentalist/catalog.py` only when `--full` is used.
+It is validated by `tests/test_full_catalog.py` (count, uniqueness, URL shapes).
+Maigret and Sherlock data attribution is in `THIRD_PARTY_NOTICES.md`.
+
 ## Docs
 
 ```bash
@@ -90,6 +102,18 @@ random users are skipped. Status-only rules get `medium` confidence; title,
 body and redirect rules get `high`. The generated report is written to
 `/tmp/sherlock-report.json` and `/tmp/extended-validation.json`.
 
+## Full catalog
+
+The 11k full catalog is generated from Maigret's `resources/data.json`:
+
+```bash
+python tools/import_maigret.py --output mentalist/data/maigret.json.gz
+```
+
+The pack is loaded lazily by `mentalist/catalog.py` only when `--full` is used.
+It is validated by `tests/test_full_catalog.py` (count, uniqueness, URL shapes).
+Maigret and Sherlock data attribution is in `THIRD_PARTY_NOTICES.md`.
+
 ## Docs deployment
 
 `.github/workflows/docs.yml` builds the site with `mkdocs build --strict` and
@@ -112,7 +136,7 @@ The release is GitHub-only; no PyPI credentials or environments are required.
 After a GitHub release (the sdist is attached as an asset), generate the formula:
 
 ```bash
-python -m mentalist.homebrew 2.13.0 --github-release \
+python -m mentalist.homebrew 2.14.0 --github-release \
   --output packaging/homebrew/mentalist.rb
 ```
 

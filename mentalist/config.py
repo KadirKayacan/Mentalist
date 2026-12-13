@@ -26,6 +26,7 @@ DEFAULTS: dict = {
     "proxy_file": None,
     "control": "auto",
     "strict": True,
+    "full": False,
     "cache": True,
     "cache_ttl": 21600,
     "cache_path": None,
@@ -162,6 +163,7 @@ delay = 0.3
 backend = "auto"          # auto | urllib | curl | httpx
 control = "auto"          # auto | all | off
 strict = true             # verify every FOUND (control + second request)
+full = false              # load the 11k Maigret-derived catalog (--full)
 cache = true
 cache_ttl = 21600         # seconds
 # cache_path = "~/.cache/mentalist/cache.db"

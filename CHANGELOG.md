@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.14.0
+
+### Added
+
+- **Full catalog mode**: `--full` / `--all-sites` loads 10,699 additional
+  Maigret-derived sites, for **11,113 total** (more than Maigret's 11,071 raw
+  entries and 10,335 active sites).
+- `mentalist/catalog.py` lazily loads the compressed pack
+  `mentalist/data/maigret.json.gz`; the default 414-site scan stays fast.
+- Maigret engine templates are converted to profile URLs, and its message
+  markers become raw-HTML rules (`found_html`/`nf_html`); status rules carry
+  `low` confidence. Adult/piracy entries are excluded.
+- `tools/import_maigret.py` regenerates the pack; `tests/test_full_catalog.py`
+  validates count, uniqueness and URL shapes.
+- Third-party attribution in `THIRD_PARTY_NOTICES.md`.
+
+### Changed
+
+- 132 offline tests; strict verification remains the default for full scans.
+
+## 2.13.0
 ## 2.13.0
 
 ### Added

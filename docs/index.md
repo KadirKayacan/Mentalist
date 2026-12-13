@@ -6,10 +6,12 @@ people who would rather see `UNKNOWN` than a wrong answer.
 ```bash
 pipx install git+https://github.com/KadirKayacan/Mentalist.git
 mentalist torvalds
+# maximum coverage:
+mentalist --full torvalds
 ```
 
 ```
-  mentalist 2.13.0  ·  414 sites
+  mentalist 2.14.0  ·  414 sites
 
   torvalds  ·  77 found  ·  414 sites checked
 
@@ -41,7 +43,8 @@ If the site cannot be judged reliably, the result is `UNKNOWN`.
 
 ## Features
 
-- 414 platforms (232 curated + 182 extended) + `sites.d` plugin packs
+- 414 curated platforms (232 curated + 182 extended) + `sites.d` plugin packs
+- optional **11,113-site full catalog** with `--full`
 - `FOUND` / `NOT_FOUND` / `UNKNOWN` / `ERROR` / `SKIPPED`
 - Found-only output by default, `--all` for everything
 - `--verify`, `--control` (soft-404 probe), `--explain`

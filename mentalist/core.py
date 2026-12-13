@@ -104,6 +104,7 @@ LOGIN_URL_RE = (r"/(?:sign_in|signin|log_in|login|log-in|users/sign_in)"
 class Site:
     name: str
     url: str
+    display_url: str | None = None
     category: str = "other"
     # "not found" signals
     nf_status: tuple = (404, 410)
@@ -1392,7 +1393,7 @@ def scan_one(username: str, site: Site, client) -> Result:
             if status2 != UNKNOWN:
                 status, evidence, conf = status2, evidence2 + " [recheck]", conf2
                 break
-    display_tpl = DISPLAY_URLS.get(site.name)
+    display_tpl = site.display_url or DISPLAY_URLS.get(site.name)
     display_url = (display_tpl.replace("{u}", quoted)
                    if display_tpl else (resp.url or url))
     return Result(username, site, status, evidence, conf,

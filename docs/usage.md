@@ -57,6 +57,13 @@ Requests are grouped per host so one busy host cannot occupy the whole worker
 pool. Delays grow automatically after 403/429/5xx responses and decay on
 success.
 
+## Full catalog
+
+`--full` (alias `--all-sites`) loads 10,699 Maigret-derived sites in addition to
+the curated catalog. It takes several minutes; combine it with `--deadline` or
+`--per-host-limit` on slow networks. Rules are low/medium confidence, so strict
+verification (the default) is strongly recommended.
+
 ## Scan control
 
 ```bash
@@ -85,6 +92,7 @@ mentalist torvalds --wide
 mentalist torvalds --verify          # second request for every FOUND result
 mentalist torvalds --control all     # control-probe every FOUND result
 mentalist torvalds --no-strict       # skip the default strict verification
+mentalist --full torvalds            # scan 11,113 sites (slow)
 ```
 
 Strict verification is on by default: every FOUND result is control-probed and

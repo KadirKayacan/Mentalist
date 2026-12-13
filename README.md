@@ -10,9 +10,9 @@ Sherlock/maigret, but never guesses from a single HTTP status code: every site
 carries a detection rule written by measuring real behaviour. When it cannot be
 sure, it returns **UNKNOWN** — it never produces a wrong "found / not found".
 
-**414 platforms** — 232 curated and 182 extended sites. By default only
-platforms with an **existing account** are shown; use `--all` to see every
-result.
+**414 curated platforms** plus an optional **11,113-site full catalog**
+(`--full`, derived from Maigret). By default only platforms with an
+**existing account** are shown; use `--all` to see every result.
 
 Security platforms, LinkedIn, TikTok, Threads, Facebook, Spotify, Behance,
 Vimeo, developer communities, social networks, design, music, games, blogs,
@@ -24,7 +24,7 @@ available it is used automatically as a fallback HTTP engine.
 ```
 $ ./mentalist.py torvalds
 
-  mentalist 2.13.0  ·  414 sites  ·  2026-12-13 16:30
+  mentalist 2.14.0  ·  414 sites  ·  2026-12-13 16:30
 
   torvalds  ·  77 found  ·  414 sites checked
 
@@ -76,7 +76,8 @@ time.
 
 ## Features
 
-* 414 platforms (232 curated + 182 extended)
+* 414 curated platforms (232 curated + 182 extended)
+* Optional **full catalog**: 11,113 sites with `--full`
 * **FOUND-only output by default**; `--all` shows everything
 * `FOUND` / `NOT_FOUND` / `UNKNOWN` / `ERROR` / `SKIPPED` states
 * Boxed table, colours, clickable URLs (OSC-8), live progress
@@ -122,7 +123,7 @@ time.
 ```bash
 pipx install git+https://github.com/KadirKayacan/Mentalist.git
 # or pin a release:
-pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.13.0"
+pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.14.0"
 mentalist --version
 ```
 
@@ -130,7 +131,7 @@ Every release attaches a wheel and an sdist to GitHub Releases:
 
 ```bash
 python3 -m pip install \
-  https://github.com/KadirKayacan/Mentalist/releases/download/v2.13.0/mentalist-2.13.0-py3-none-any.whl
+  https://github.com/KadirKayacan/Mentalist/releases/download/v2.14.0/mentalist-2.14.0-py3-none-any.whl
 ```
 
 ### From source
@@ -171,15 +172,18 @@ brew install <tap>/mentalist
 Generate a formula locally:
 
 ```bash
-python -m mentalist.homebrew 2.13.0 --github-release --output mentalist.rb
+python -m mentalist.homebrew 2.14.0 --github-release --output mentalist.rb
 brew install --build-from-source ./mentalist.rb
 ```
 
 ## Usage
 
 ```bash
-# one username, all sites (only found accounts are shown)
+# one username, curated catalog (only found accounts are shown)
 ./mentalist.py torvalds
+
+# maximum coverage: 11,113 sites (takes several minutes)
+./mentalist.py --full torvalds
 
 # also show missing / unknown results
 ./mentalist.py torvalds --all
@@ -304,6 +308,7 @@ delay = 0.5
 backend = "auto"          # auto | urllib | curl | httpx
 control = "auto"          # auto | all | off
 strict = true             # verify every FOUND (control + second request)
+full = false              # load the 11k Maigret-derived catalog
 cache = true
 cache_ttl = 3600
 circuit_breaker = true
@@ -656,9 +661,21 @@ pip install "httpx[http2]"
 mentalist torvalds --backend httpx
 ```
 
-## Covered sites (414)
+## Covered sites (414 curated / 11,113 full)
 
-Full list and categories: `./mentalist.py --list-sites`.
+Full list and categories: `./mentalist.py --list-sites` (add `--full` for the
+complete catalog).
+
+| Source | Entries |
+|---|---:|
+| Sherlock | 481 |
+| Maigret | 11,071 raw / 10,335 active |
+| **Mentalist curated** | **414** |
+| **Mentalist `--full`** | **10,699 Maigret-derived + 414 = 11,113** |
+
+`--full` includes Maigret's disabled entries and skips adult/piracy entries; its
+rules are conservative (`low`/`medium` confidence) and every FOUND still goes
+through strict verification. Use `--deadline` to cap long full scans.
 
 The sections below list the 232 curated platforms. The 182 **extended** sites
 (Mastodon/Lemmy instances, forums, marketplaces and regional networks) are
@@ -795,6 +812,9 @@ add a synthetic test under `tests/test_detection.py`.
 
 ## Accuracy and limitations
 
+* The **full catalog** (`--full`) uses Maigret-derived rules with `low`/`medium`
+  confidence. Strict verification is essential there: a status-code match is
+  control-probed and re-requested before it can be shown.
 * **Strict verification** is enabled by default: a FOUND result is shown only
   after a random control user is checked and the profile is re-requested. If
   either step contradicts it, the result becomes `UNKNOWN`. Use `--no-strict`
@@ -822,7 +842,7 @@ add a synthetic test under `tests/test_detection.py`.
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v   # 129 offline tests
+python3 -m unittest discover -s tests -v   # 132 offline tests
 python3 -m mentalist --selftest              # live rule test (needs network)
 python3 -m mentalist --doctor
 python3 -m ruff check .
@@ -842,6 +862,8 @@ Package layout:
 * `mentalist/notify.py` — Slack/Discord/Telegram/webhook notifications
 * `mentalist/server.py` — web UI and JSON API
 * `mentalist/plugins.py` — `sites.d` plugin loader
+* `mentalist/catalog.py` — lazy loader for the 11k full catalog
+* `mentalist/data/maigret.json.gz` — generated Maigret-derived pack
 * `mentalist/mcp.py` — MCP (stdio) server
 * `mentalist/tui.py` — curses-based terminal interface
 * `mentalist.py` — thin launcher for `./mentalist.py`
@@ -861,4 +883,4 @@ python3 -m mkdocs build --strict
 ```
 
 The Docker image is defined in `Dockerfile`. Contribution guide:
-`CONTRIBUTING.md`.
+`CONTRIBUTING.md`. Third-party data attribution: `THIRD_PARTY_NOTICES.md`.

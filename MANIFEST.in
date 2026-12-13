@@ -1,3 +1,4 @@
+include THIRD_PARTY_NOTICES.md
 include README.md
 include LICENSE
 include CHANGELOG.md
@@ -7,3 +8,4 @@ include mentalist.toml.example
 recursive-include tests *.py
 recursive-include docs *.md
 include mkdocs.yml
+recursive-include mentalist/data *.json.gz

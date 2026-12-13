@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mentalist"
-version = "2.13.0"
+version = "2.14.0"
 description = "Mentalist — verified username availability checker across 414 platforms"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -42,6 +42,9 @@ mentalist = "mentalist.cli:main"
 [tool.setuptools]
 packages = ["mentalist"]
 include-package-data = true
+
+[tool.setuptools.package-data]
+mentalist = ["data/*.json.gz"]
 
 [tool.ruff]
 line-length = 100
