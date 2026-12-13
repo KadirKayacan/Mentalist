@@ -105,6 +105,7 @@ class Site:
     name: str
     url: str
     display_url: str | None = None
+    display_json: str | None = None  # JSON field holding the canonical URL
     category: str = "other"
     # "not found" signals
     nf_status: tuple = (404, 410)
@@ -277,7 +278,7 @@ SITES = [
     S("Kick", "https://kick.com/{u}", "gaming",
       test_found="kick", test_missing="zzq9nope7t2"),
     S("Lichess", "https://lichess.org/api/user/{u}", "gaming",
-      headers=(("Accept", "application/json"),),
+      headers=(("Accept", "application/json"),), display_json="url",
       test_found="thibault", test_missing="zzq9nope7t2"),
     S("osu!", "https://osu.ppy.sh/users/{u}", "gaming",
       found_url=(r"/users/\d+",),
@@ -844,7 +845,7 @@ DISPLAY_URLS = {
     "DMOJ": "https://dmoj.ca/user/{u}",
     "Letterboxd": "https://letterboxd.com/{u}/",
     "Codeforces": "https://codeforces.com/profile/{u}",
-    "Lichess": "https://lichess.org/@{u}",
+    "Lichess": "https://lichess.org/@/{u}",
     "Duolingo": "https://www.duolingo.com/profile/{u}",
     "Speedrun.com": "https://www.speedrun.com/user/{u}",
     "Bluesky": "https://bsky.app/profile/{u}",
@@ -1396,6 +1397,13 @@ def scan_one(username: str, site: Site, client) -> Result:
     display_tpl = site.display_url or DISPLAY_URLS.get(site.name)
     display_url = (display_tpl.replace("{u}", quoted)
                    if display_tpl else (resp.url or url))
+    if site.display_json and resp.text:
+        try:
+            value = json.loads(resp.text).get(site.display_json)
+        except (ValueError, AttributeError):
+            value = None
+        if isinstance(value, str) and value.startswith(("http://", "https://")):
+            display_url = value
     return Result(username, site, status, evidence, conf,
                   url=display_url, http_status=resp.status,
                   elapsed_ms=int(resp.elapsed * 1000),

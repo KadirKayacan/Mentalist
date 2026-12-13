@@ -17,6 +17,21 @@ from mentalist import doctor  # noqa: E402
 from mentalist.cache import Cache  # noqa: E402
 
 
+class DisplayUrlTests(unittest.TestCase):
+    def test_lichess_uses_api_canonical_url(self):
+        class Client:
+            def request(self, site, url):
+                return core.Response(
+                    status=200, url=url, chain=[(200, url)], title="",
+                    text='{"id":"sonerkayacan","username":"Sonerkayacan",'
+                         '"url":"https://lichess.org/@/Sonerkayacan"}')
+
+        result = core.scan_one("sonerkayacan",
+                               core.SITE_BY_NAME["lichess"], Client())
+        self.assertEqual(result.status, core.FOUND)
+        self.assertEqual(result.url, "https://lichess.org/@/Sonerkayacan")
+
+
 class StrictFilterTests(unittest.TestCase):
     def test_unverified_found_is_downgraded(self):
         site = core.SITE_BY_NAME["github"]

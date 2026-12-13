@@ -11,7 +11,7 @@ mentalist --full torvalds
 ```
 
 ```
-  mentalist 2.14.0  ·  414 sites
+  mentalist 2.14.1  ·  414 sites
 
   torvalds  ·  77 found  ·  414 sites checked
 

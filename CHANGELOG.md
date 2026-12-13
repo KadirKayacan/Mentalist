@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.14.1
+
+### Fixed
+
+- **Lichess** results linked to `https://lichess.org/@user` instead of the
+  correct `https://lichess.org/@/user`. The API already confirmed the account;
+  only the displayed URL was wrong.
+- API-backed sites can now supply a canonical URL via `display_json`; Lichess
+  uses the `url` field from its API response (preserving the account's case).
+- 133 offline tests.
+
+## 2.14.0
 ## 2.14.0
 
 ### Added
