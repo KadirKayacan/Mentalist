@@ -1,0 +1,9 @@
+# Real credentials are never committed. Documentation uses an obvious
+# placeholder in the authentication example; allowlist only that exact line so
+# `gitleaks` stays useful for everything else.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "documentation placeholder, not a credential"
+regexes = ['''X-API-Key:\s*change-me''']
