@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.10.2
+
+### Changed
+
+- The project and its GitHub content are now entirely in English: README
+  rewritten, documentation examples translated, and release notes in English.
+- No functional changes; this is a documentation-only release.
+
+## 2.10.1
 ## 2.10.1
 
 ### Security

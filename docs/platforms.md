@@ -27,13 +27,13 @@ Create `sites.d/<name>.toml`:
 
 ```toml
 [[site]]
-name = "Örnek"
-url = "https://ornek.com/{u}"
+name = "Example"
+url = "https://example.com/{u}"
 category = "other"
 nf_status = [404]
 nf_body = ["User not found"]
-# display_url = "https://ornek.com/@{u}"
-test_found = "gercek_kullanici"
+# display_url = "https://example.com/@{u}"
+test_found = "real_user"
 test_missing = "zzq9nope7t2"
 ```
 
@@ -41,7 +41,7 @@ Then verify:
 
 ```bash
 mentalist --list-sites
-mentalist --selftest -s "Örnek"
+mentalist --selftest -s "Example"
 ```
 
 Rules are compiled at load time; unknown fields, invalid regexes or URLs
