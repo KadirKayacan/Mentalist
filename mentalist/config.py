@@ -25,6 +25,7 @@ DEFAULTS: dict = {
     "proxy": None,
     "proxy_file": None,
     "control": "auto",
+    "strict": True,
     "cache": True,
     "cache_ttl": 21600,
     "cache_path": None,
@@ -160,6 +161,7 @@ retries = 1
 delay = 0.3
 backend = "auto"          # auto | urllib | curl | httpx
 control = "auto"          # auto | all | off
+strict = true             # verify every FOUND (control + second request)
 cache = true
 cache_ttl = 21600         # seconds
 # cache_path = "~/.cache/mentalist/cache.db"

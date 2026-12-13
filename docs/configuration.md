@@ -25,6 +25,7 @@ retries = 1
 delay = 0.3
 backend = "auto"          # auto | urllib | curl
 control = "auto"          # auto | all | off
+strict = true             # verify every FOUND (control + second request)
 adaptive = true           # increase per-host delay after blocks
 per_host_limit = 2        # max concurrent requests per host
 processes = 1             # multi-process scanning (1 = off)

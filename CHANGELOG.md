@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.13.0
+
+### Added
+
+- **Strict verification is now the default.** Every `FOUND` result is
+  control-probed with a random username and re-requested. Results that cannot
+  be confirmed are downgraded to `UNKNOWN`, so the default output contains only
+  verified accounts.
+- `--strict/--no-strict` and the `strict` configuration key. Use
+  `--no-strict` for the previous faster behaviour.
+- `-v` shows `verified` for confirmed rows.
+
+### Changed
+
+- 129 offline tests.
+
+## 2.12.2
 ## 2.12.2
 
 ### Fixed

@@ -9,7 +9,7 @@ mentalist torvalds
 ```
 
 ```
-  mentalist 2.12.2  ·  414 sites
+  mentalist 2.13.0  ·  414 sites
 
   torvalds  ·  77 found  ·  414 sites checked
 

@@ -83,6 +83,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--control", choices=("auto", "all", "off"),
                    help="control-probe FOUND results to catch soft-404s "
                         "(auto = medium-confidence sites)")
+    p.add_argument("--strict", action=argparse.BooleanOptionalAction,
+                   help="verify every FOUND with a control user and a second "
+                        "request (default: on)")
 
     p.add_argument("--json", metavar="PATH", help="write full results as JSON")
     p.add_argument("--csv", metavar="PATH", help="write results as CSV")
@@ -233,6 +236,7 @@ def parse_args(argv):
         threads=cfg["threads"], timeout=cfg["timeout"], retries=cfg["retries"],
         delay=cfg["delay"], backend=cfg["backend"], proxy=cfg["proxy"],
         proxy_file=cfg["proxy_file"], control=cfg["control"],
+        strict=cfg["strict"],
         cache_ttl=cfg["cache_ttl"], circuit_breaker=cfg["circuit_breaker"],
         adaptive=cfg["adaptive"], per_host_limit=cfg["per_host_limit"],
         processes=cfg["processes"],
@@ -259,6 +263,9 @@ def parse_args(argv):
     )
     args = p.parse_args(argv)
     args.config_path = cfg_path
+    if args.strict:
+        args.verify = True
+        args.control = "all"
 
     args.usernames = list(dict.fromkeys(args.usernames))
     if args.file:
@@ -566,6 +573,17 @@ def _control_probe(results, client, args, cache):
                 r.verified = True
 
 
+def _strict_filter(results, cache):
+    """Strict mode: a FOUND that could not be confirmed is not reported."""
+    for r in results:
+        if r.status == core.FOUND and not r.verified:
+            r.status = core.UNKNOWN
+            r.confidence = "low"
+            r.evidence = ("strict: could not verify with a control user "
+                          "and a second request")
+            cache.delete(r.site.name, r.username)
+
+
 def _verify_found(results, client, args, cache):
     found = [r for r in results if r.status == core.FOUND]
     if not found:
@@ -719,6 +737,8 @@ def _process_user(username, sites, client, cache, history, args, paint, tty,
     _control_probe(results, client, args, cache)
     if args.verify:
         _verify_found(results, client, args, cache)
+    if args.strict:
+        _strict_filter(results, cache)
     ordered = sorted(results, key=lambda r: sites.index(r.site))
 
     scan_id = None

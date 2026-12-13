@@ -33,6 +33,7 @@ class ConfigTests(unittest.TestCase):
             self.assertIn(key, DEFAULTS)
         self.assertEqual(DEFAULTS["backend"], "auto")
         self.assertEqual(DEFAULTS["control"], "auto")
+        self.assertTrue(DEFAULTS["strict"])
 
     def test_load_and_merge(self):
         with tempfile.TemporaryDirectory() as td:

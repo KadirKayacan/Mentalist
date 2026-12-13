@@ -17,6 +17,29 @@ from mentalist import doctor  # noqa: E402
 from mentalist.cache import Cache  # noqa: E402
 
 
+class StrictFilterTests(unittest.TestCase):
+    def test_unverified_found_is_downgraded(self):
+        site = core.SITE_BY_NAME["github"]
+
+        class FakeCache:
+            def __init__(self):
+                self.deleted = []
+
+            def delete(self, name, username):
+                self.deleted.append((name, username))
+
+        good = core.Result("u", site, core.FOUND, "HTTP 200", "high",
+                           verified=True)
+        bad = core.Result("u", site, core.FOUND, "HTTP 200", "high",
+                          verified=False)
+        cache = FakeCache()
+        cli._strict_filter([good, bad], cache)
+        self.assertEqual(good.status, core.FOUND)
+        self.assertEqual(bad.status, core.UNKNOWN)
+        self.assertIn("strict", bad.evidence)
+        self.assertEqual(cache.deleted, [(site.name, "u")])
+
+
 class JsonlWriterTests(unittest.TestCase):
     def test_streaming_lines(self):
         with tempfile.TemporaryDirectory() as td:

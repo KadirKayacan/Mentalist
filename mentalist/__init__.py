@@ -1,6 +1,6 @@
 """Mentalist — verified username availability checker."""
 
-__version__ = "2.12.2"
+__version__ = "2.13.0"
 
 # Re-export the public core API so `import mentalist as u` keeps working for
 # scripts, plugins and the test-suite.

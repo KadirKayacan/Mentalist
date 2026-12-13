@@ -1642,6 +1642,8 @@ def _result_cells(r: Result, args, paint: Palette, with_status: bool = True) -> 
               Cell(url_text, url_color, link, url_like=is_url)]
     if args.verbose:
         info = f"{r.http_status or '-'} · {r.elapsed_ms} ms · {r.confidence}"
+        if r.verified:
+            info += " · verified"
         if r.cached:
             info += " · cache"
         cells.append(Cell(info, "2"))

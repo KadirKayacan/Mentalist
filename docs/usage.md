@@ -84,7 +84,12 @@ mentalist torvalds --wide
 ```bash
 mentalist torvalds --verify          # second request for every FOUND result
 mentalist torvalds --control all     # control-probe every FOUND result
+mentalist torvalds --no-strict       # skip the default strict verification
 ```
+
+Strict verification is on by default: every FOUND result is control-probed and
+re-checked, and unconfirmed results become `UNKNOWN`. Use `--no-strict` to turn
+it off.
 
 `--control` fetches a random username from the same site. If that control also
 looks like a profile, the result is downgraded to `UNKNOWN` (soft-404 guard).

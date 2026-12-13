@@ -24,7 +24,7 @@ available it is used automatically as a fallback HTTP engine.
 ```
 $ ./mentalist.py torvalds
 
-  mentalist 2.12.2  ·  414 sites  ·  2026-12-13 16:30
+  mentalist 2.13.0  ·  414 sites  ·  2026-12-13 16:30
 
   torvalds  ·  77 found  ·  414 sites checked
 
@@ -83,6 +83,8 @@ time.
 * **Real profile URL** display for sites queried through APIs/readers
 * Multiple usernames, category and site filters
 * JSON / CSV output, clean URL list (`--urls`)
+* **Strict verification by default**: every `FOUND` is control-probed with a
+  random username and re-checked; unverified results become `UNKNOWN`
 * Result verification / soft-404 control with `--verify` and `--control`
 * Inspect every rule and its evidence with `--explain`
 * Environment, network and reader diagnostics with `--doctor`
@@ -120,7 +122,7 @@ time.
 ```bash
 pipx install git+https://github.com/KadirKayacan/Mentalist.git
 # or pin a release:
-pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.12.2"
+pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.13.0"
 mentalist --version
 ```
 
@@ -128,7 +130,7 @@ Every release attaches a wheel and an sdist to GitHub Releases:
 
 ```bash
 python3 -m pip install \
-  https://github.com/KadirKayacan/Mentalist/releases/download/v2.12.2/mentalist-2.12.2-py3-none-any.whl
+  https://github.com/KadirKayacan/Mentalist/releases/download/v2.13.0/mentalist-2.13.0-py3-none-any.whl
 ```
 
 ### From source
@@ -169,7 +171,7 @@ brew install <tap>/mentalist
 Generate a formula locally:
 
 ```bash
-python -m mentalist.homebrew 2.12.2 --github-release --output mentalist.rb
+python -m mentalist.homebrew 2.13.0 --github-release --output mentalist.rb
 brew install --build-from-source ./mentalist.rb
 ```
 
@@ -213,7 +215,10 @@ brew install --build-from-source ./mentalist.rb
 ./mentalist.py torvalds --urls
 ./mentalist.py torvalds -q          # username<TAB>site<TAB>URL
 
-# confirm FOUND results with a second request
+# strict verification is on by default; disable it for a faster scan
+./mentalist.py torvalds --no-strict
+
+# confirm FOUND results with a second request (implied by strict)
 ./mentalist.py torvalds --verify
 
 # display options
@@ -298,6 +303,7 @@ retries = 2
 delay = 0.5
 backend = "auto"          # auto | urllib | curl | httpx
 control = "auto"          # auto | all | off
+strict = true             # verify every FOUND (control + second request)
 cache = true
 cache_ttl = 3600
 circuit_breaker = true
@@ -347,7 +353,10 @@ at startup.
   every result (output automatically switches to `--all`).
 * **`--control auto|all|off`** — compares FOUND results against a random control
   username. If the control is also "found", the result is downgraded to
-  `UNKNOWN` (soft-404 protection).
+  `UNKNOWN` (soft-404 protection). Strict mode uses `all`.
+* **Strict mode (default)** — `--strict` is on unless `--no-strict` is passed.
+  It control-probes every FOUND result, repeats the check, and downgrades any
+  result that cannot be confirmed. `-v` shows `verified` for confirmed rows.
 * **Cache** — `~/.cache/mentalist/cache.db`, 6 hours by default. `--no-cache`,
   `--cache-ttl`, `--clear-cache`, `--cache-path`. `UNKNOWN` and `ERROR` results
   are never cached, so temporary blocks do not become permanent.
@@ -786,6 +795,10 @@ add a synthetic test under `tests/test_detection.py`.
 
 ## Accuracy and limitations
 
+* **Strict verification** is enabled by default: a FOUND result is shown only
+  after a random control user is checked and the profile is re-requested. If
+  either step contradicts it, the result becomes `UNKNOWN`. Use `--no-strict`
+  for a faster, less strict scan.
 * Only **public** profiles are detected. Hidden/private profiles may appear as
   `NOT_FOUND` (or `UNKNOWN` on some sites); that is not a bug, it is the limit of
   what the site exposes.
@@ -809,7 +822,7 @@ add a synthetic test under `tests/test_detection.py`.
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v   # 128 offline tests
+python3 -m unittest discover -s tests -v   # 129 offline tests
 python3 -m mentalist --selftest              # live rule test (needs network)
 python3 -m mentalist --doctor
 python3 -m ruff check .
