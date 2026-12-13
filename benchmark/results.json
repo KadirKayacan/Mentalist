@@ -1,0 +1,193 @@
+[
+  {
+    "reported": 16,
+    "tp": 9,
+    "fp": 7,
+    "fn": 2,
+    "precision": 0.562,
+    "recall": 0.818,
+    "fp_rate": 0.438,
+    "username": "kadirkayacan",
+    "tool": "maigret",
+    "elapsed": 22.3,
+    "found": [
+      "academia.edu",
+      "championat.com",
+      "facebook.com",
+      "gist.github.com",
+      "github.com",
+      "memrise.com",
+      "mssg.me",
+      "op.gg",
+      "picsart.com",
+      "pinterest.com",
+      "smule.com",
+      "twitchtracker.com",
+      "twitter.com",
+      "wattpad.com",
+      "xvideos.com",
+      "youtube.com"
+    ],
+    "missing": [
+      "twitch.tv",
+      "younow.com"
+    ],
+    "extra": [
+      "championat.com",
+      "facebook.com",
+      "memrise.com",
+      "mssg.me",
+      "op.gg",
+      "wattpad.com",
+      "xvideos.com"
+    ]
+  },
+  {
+    "reported": 11,
+    "tp": 11,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "fp_rate": 0.0,
+    "username": "kadirkayacan",
+    "tool": "mentalist",
+    "elapsed": 111.9,
+    "found": [
+      "academia.edu",
+      "gist.github.com",
+      "github.com",
+      "picsart.com",
+      "pinterest.com",
+      "smule.com",
+      "twitch.tv",
+      "twitchtracker.com",
+      "twitter.com",
+      "younow.com",
+      "youtube.com"
+    ],
+    "missing": [],
+    "extra": []
+  },
+  {
+    "reported": 11,
+    "tp": 5,
+    "fp": 6,
+    "fn": 6,
+    "precision": 0.455,
+    "recall": 0.455,
+    "fp_rate": 0.545,
+    "username": "kadirkayacan",
+    "tool": "sherlock",
+    "elapsed": 67.8,
+    "found": [
+      "7cups.com",
+      "bandcamp.com",
+      "f3.cool",
+      "forums.envato.com",
+      "github.com",
+      "houzz.com",
+      "pinterest.com",
+      "trakt.tv",
+      "twitch.tv",
+      "younow.com",
+      "youtube.com"
+    ],
+    "missing": [
+      "academia.edu",
+      "gist.github.com",
+      "picsart.com",
+      "smule.com",
+      "twitchtracker.com",
+      "twitter.com"
+    ],
+    "extra": [
+      "7cups.com",
+      "bandcamp.com",
+      "f3.cool",
+      "forums.envato.com",
+      "houzz.com",
+      "trakt.tv"
+    ]
+  },
+  {
+    "reported": 7,
+    "tp": 2,
+    "fp": 5,
+    "fn": 0,
+    "precision": 0.286,
+    "recall": 1.0,
+    "fp_rate": 0.714,
+    "username": "lambertdefacer",
+    "tool": "maigret",
+    "elapsed": 21.8,
+    "found": [
+      "championat.com",
+      "memrise.com",
+      "mssg.me",
+      "t.me",
+      "wattpad.com",
+      "xvideos.com",
+      "youtube.com"
+    ],
+    "missing": [],
+    "extra": [
+      "championat.com",
+      "memrise.com",
+      "mssg.me",
+      "wattpad.com",
+      "xvideos.com"
+    ]
+  },
+  {
+    "reported": 2,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "fp_rate": 0.0,
+    "username": "lambertdefacer",
+    "tool": "mentalist",
+    "elapsed": 77.2,
+    "found": [
+      "t.me",
+      "youtube.com"
+    ],
+    "missing": [],
+    "extra": []
+  },
+  {
+    "reported": 9,
+    "tp": 2,
+    "fp": 7,
+    "fn": 0,
+    "precision": 0.222,
+    "recall": 1.0,
+    "fp_rate": 0.778,
+    "username": "lambertdefacer",
+    "tool": "sherlock",
+    "elapsed": 70.9,
+    "found": [
+      "7cups.com",
+      "bandcamp.com",
+      "f3.cool",
+      "forums.envato.com",
+      "houzz.com",
+      "t.me",
+      "trakt.tv",
+      "twitch.tv",
+      "youtube.com"
+    ],
+    "missing": [],
+    "extra": [
+      "7cups.com",
+      "bandcamp.com",
+      "f3.cool",
+      "forums.envato.com",
+      "houzz.com",
+      "trakt.tv",
+      "twitch.tv"
+    ]
+  }
+]
