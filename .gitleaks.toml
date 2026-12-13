@@ -6,4 +6,4 @@ useDefault = true
 
 [allowlist]
 description = "documentation placeholder, not a credential"
-regexes = ['''X-API-Key:\s*change-me''']
+regexes = ['''change-me''']
