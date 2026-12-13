@@ -64,11 +64,14 @@ the curated catalog. It takes several minutes; combine it with `--deadline` or
 `--per-host-limit` on slow networks. Rules are low/medium confidence, so strict
 verification (the default) is strongly recommended.
 
-## Correlation
+## Correlation and OSINT exports
 
 `--correlate` compares public profile titles, bios, avatars and external links
 among FOUND accounts. It reports **possible** links with the matching signals,
 never an identity confirmation.
+
+`--intel DIR` writes a complete case bundle (HTML graph, Markdown note,
+Maltego CSVs and JSON). See [OSINT exports](osint.md).
 
 ## Scan control
 
@@ -100,6 +103,10 @@ mentalist torvalds --control all     # control-probe every FOUND result
 mentalist torvalds --no-strict       # skip the default strict verification
 mentalist --full torvalds            # scan 11,113 sites (slow)
 mentalist torvalds --correlate      # compare public profile metadata
+mentalist torvalds --intel cases/t  # graph + note + Maltego + JSON bundle
+mentalist torvalds --graph g.html   # self-contained correlation graph
+mentalist torvalds --obsidian c.md  # Obsidian case note
+mentalist torvalds --maltego m.csv  # Maltego entities/links
 ```
 
 Strict verification is on by default: every FOUND result is control-probed and

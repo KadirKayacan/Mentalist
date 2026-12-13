@@ -36,6 +36,7 @@ nav:
   - Usage: usage.md
   - Configuration: configuration.md
   - Platforms: platforms.md
+  - OSINT exports: osint.md
   - Benchmark: benchmark.md
   - History & reports: history.md
   - Web UI & API: api.md

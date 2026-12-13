@@ -83,6 +83,8 @@ python tools/benchmark.py --truth benchmark/truth.json --timeout 300
 python tools/promote_maigret.py --count 100
 ```
 
+`mentalist/correlate.py` extracts public metadata and
+`mentalist/intel.py` writes graph/Obsidian/Maltego exports.
 `tools/benchmark.py` runs Mentalist, Sherlock and Maigret and writes
 `benchmark/results.md`/`.json`. `tools/promote_maigret.py` regenerates
 `mentalist/standard_plus.py`.
@@ -134,6 +136,8 @@ python tools/benchmark.py --truth benchmark/truth.json --timeout 300
 python tools/promote_maigret.py --count 100
 ```
 
+`mentalist/correlate.py` extracts public metadata and
+`mentalist/intel.py` writes graph/Obsidian/Maltego exports.
 `tools/benchmark.py` runs Mentalist, Sherlock and Maigret and writes
 `benchmark/results.md`/`.json`. `tools/promote_maigret.py` regenerates
 `mentalist/standard_plus.py`.
@@ -160,7 +164,7 @@ The release is GitHub-only; no PyPI credentials or environments are required.
 After a GitHub release (the sdist is attached as an asset), generate the formula:
 
 ```bash
-python -m mentalist.homebrew 2.15.0 --github-release \
+python -m mentalist.homebrew 2.16.0 --github-release \
   --output packaging/homebrew/mentalist.rb
 ```
 

@@ -24,7 +24,7 @@ available it is used automatically as a fallback HTTP engine.
 ```
 $ ./mentalist.py torvalds
 
-  mentalist 2.15.0  ·  514 sites  ·  2026-12-13 16:30
+  mentalist 2.16.0  ·  514 sites  ·  2026-12-13 16:30
 
   torvalds  ·  79 found  ·  514 sites checked
 
@@ -79,6 +79,7 @@ time.
 * 514 curated platforms (232 curated + 182 extended + 100 promoted)
 * Optional **full catalog**: 11,113 sites with `--full`
 * Optional **OSINT correlation** (`--correlate`): shared avatars, links and bios
+* **OSINT case bundle** (`--intel DIR`): graph, Obsidian note, Maltego CSV, JSON
 * **Benchmark harness** vs Sherlock and Maigret (`tools/benchmark.py`)
 * **FOUND-only output by default**; `--all` shows everything
 * `FOUND` / `NOT_FOUND` / `UNKNOWN` / `ERROR` / `SKIPPED` states
@@ -125,7 +126,7 @@ time.
 ```bash
 pipx install git+https://github.com/KadirKayacan/Mentalist.git
 # or pin a release:
-pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.15.0"
+pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.16.0"
 mentalist --version
 ```
 
@@ -133,7 +134,7 @@ Every release attaches a wheel and an sdist to GitHub Releases:
 
 ```bash
 python3 -m pip install \
-  https://github.com/KadirKayacan/Mentalist/releases/download/v2.15.0/mentalist-2.15.0-py3-none-any.whl
+  https://github.com/KadirKayacan/Mentalist/releases/download/v2.16.0/mentalist-2.16.0-py3-none-any.whl
 ```
 
 ### From source
@@ -174,7 +175,7 @@ brew install <tap>/mentalist
 Generate a formula locally:
 
 ```bash
-python -m mentalist.homebrew 2.15.0 --github-release --output mentalist.rb
+python -m mentalist.homebrew 2.16.0 --github-release --output mentalist.rb
 brew install --build-from-source ./mentalist.rb
 ```
 
@@ -189,6 +190,10 @@ brew install --build-from-source ./mentalist.rb
 
 # compare public profile metadata (not identity proof)
 ./mentalist.py torvalds --correlate
+
+# write a complete OSINT case bundle
+./mentalist.py torvalds --intel cases/linus \
+  --case "LINUS-2026-001" --note "First pass"
 
 # also show missing / unknown results
 ./mentalist.py torvalds --all
@@ -849,16 +854,24 @@ add a synthetic test under `tests/test_detection.py`.
 * This tool only queries public information. You are responsible for how you use
   it; respect the target sites' terms of service and local law.
 
-## OSINT correlation (optional)
+## OSINT correlation and case bundles
 
 ```bash
 mentalist USER --correlate
+mentalist USER --intel cases/USER --case "CASE-001" --note "First pass"
 ```
 
 `--correlate` fetches public profile pages for FOUND results and compares the
 visible title, description, avatar URL and external links. It prints possible
-account links with the signals that matched. **This is not identity proof**;
-treat it as a lead for manual review.
+account links with the signals that matched.
+
+`--intel DIR` writes a complete case bundle: a self-contained correlation graph
+(`*-graph.html`), an Obsidian/Markdown note, Maltego entity and link CSVs, the
+raw results JSON and an intel manifest JSON. Individual exports are available
+with `--graph`, `--obsidian` and `--maltego`.
+
+**Correlations are not identity proof.** They are leads for manual review. See
+[OSINT exports](docs/osint.md).
 
 ## Benchmark
 
@@ -876,7 +889,7 @@ Full methodology and per-user tables: [Benchmark](https://github.com/KadirKayaca
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v   # 138 offline tests
+python3 -m unittest discover -s tests -v   # 142 offline tests
 python3 -m mentalist --selftest              # live rule test (needs network)
 python3 -m mentalist --doctor
 python3 -m ruff check .
@@ -898,6 +911,7 @@ Package layout:
 * `mentalist/plugins.py` — `sites.d` plugin loader
 * `mentalist/catalog.py` — lazy loader for the 11k full catalog
 * `mentalist/correlate.py` — public-metadata correlation
+* `mentalist/intel.py` — graph, Obsidian and Maltego case exports
 * `mentalist/standard_plus.py` — 100 promoted Discourse forums
 * `mentalist/data/maigret.json.gz` — generated Maigret-derived pack
 * `mentalist/mcp.py` — MCP (stdio) server

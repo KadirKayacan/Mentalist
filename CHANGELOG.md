@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.16.0
+
+### Added
+
+- **OSINT case bundle** (`--intel DIR`): self-contained correlation graph
+  HTML, Obsidian/Markdown case note, Maltego entity/link CSVs, results JSON and
+  an intel manifest JSON.
+- Individual exports: `--graph`, `--obsidian`, `--maltego`.
+- `--case` / `--note` labels are included in the Markdown and manifest.
+- Correlation and export data are explicitly labelled as possible links, not
+  identity proof.
+- Docs: `docs/osint.md`; 4 additional tests (142 total).
+
+## 2.15.0
 ## 2.15.0
 
 ### Added

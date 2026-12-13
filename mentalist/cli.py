@@ -92,6 +92,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--correlate", action="store_true",
                    help="compare public profile metadata for possible links "
                         "(not identity proof)")
+    p.add_argument("--intel", metavar="DIR",
+                   help="write an OSINT case bundle (graph, Markdown, "
+                        "Maltego CSV and JSON)")
+    p.add_argument("--graph", metavar="PATH",
+                   help="write a self-contained correlation graph HTML")
+    p.add_argument("--obsidian", metavar="PATH",
+                   help="write an Obsidian/Markdown case note")
+    p.add_argument("--maltego", metavar="PATH",
+                   help="write Maltego entity/link CSV files")
+    p.add_argument("--case", help="case name for OSINT exports")
+    p.add_argument("--note", help="case note for OSINT exports")
 
     p.add_argument("--json", metavar="PATH", help="write full results as JSON")
     p.add_argument("--csv", metavar="PATH", help="write results as CSV")
@@ -273,6 +284,8 @@ def parse_args(argv):
     if args.strict:
         args.verify = True
         args.control = "all"
+    if args.intel or args.graph or args.obsidian or args.maltego:
+        args.correlate = True
     if args.full:
         from .catalog import load_full_catalog
         try:
@@ -741,6 +754,40 @@ def _build_notifier(args):
     return notifier if notifier.enabled else None
 
 
+def _export_path(path: str, username: str, many: bool) -> Path:
+    target = Path(path).expanduser()
+    if many:
+        target = target.with_name(f"{target.stem}-{username}{target.suffix}")
+    return target
+
+
+def _write_intel(args, username, results, metas, correlations, elapsed, paint):
+    from . import intel
+    if not (args.intel or args.graph or args.obsidian or args.maltego):
+        return
+    data = intel.CaseData(
+        username=username, results=results, metas=metas,
+        correlations=correlations, case=args.case or "",
+        note=args.note or "", elapsed=elapsed, strict=args.strict)
+    many = len(args.usernames) > 1
+    written = []
+    if args.intel:
+        written += intel.write_bundle(args.intel, data)
+    if args.graph:
+        written.append(intel.write_graph(
+            _export_path(args.graph, username, many), data))
+    if args.obsidian:
+        written.append(intel.write_obsidian(
+            _export_path(args.obsidian, username, many), data))
+    if args.maltego:
+        written += list(intel.write_maltego(
+            _export_path(args.maltego, username, many), data))
+    if written and not args.quiet:
+        print(paint("\n  OSINT exports:", "1;36"))
+        for path in written:
+            print(paint(f"    {path}", "2"))
+
+
 def _process_user(username, sites, client, cache, history, args, paint, tty,
                   on_result=None):
     user_start = time.monotonic()
@@ -754,7 +801,7 @@ def _process_user(username, sites, client, cache, history, args, paint, tty,
         _verify_found(results, client, args, cache)
     if args.strict:
         _strict_filter(results, cache)
-    correlations = []
+    metas, correlations = [], []
     if args.correlate and any(r.status == core.FOUND for r in results):
         from . import correlate
         metas = correlate.collect_metadata(client, results, args.threads)
@@ -782,6 +829,8 @@ def _process_user(username, sites, client, cache, history, args, paint, tty,
             from . import correlate
             print(paint("\n  Possible account links (not identity proof)", "1;36"))
             print(correlate.render_correlations(correlations))
+        _write_intel(args, username, ordered, metas, correlations,
+                     time.monotonic() - user_start, paint)
         if diff is not None:
             _print_diff(diff, paint)
         elif first_scan:
