@@ -81,6 +81,8 @@ Maigret and Sherlock data attribution is in `THIRD_PARTY_NOTICES.md`.
 python -m mentalist USER --correlate
 python tools/benchmark.py --truth benchmark/truth.json --timeout 300
 python tools/promote_maigret.py --count 100
+python -m mentalist --site-health --health-json /tmp/health.json
+python -m mentalist USER --manifest /tmp/evidence.json
 ```
 
 `mentalist/correlate.py` extracts public metadata and
@@ -134,6 +136,8 @@ Maigret and Sherlock data attribution is in `THIRD_PARTY_NOTICES.md`.
 python -m mentalist USER --correlate
 python tools/benchmark.py --truth benchmark/truth.json --timeout 300
 python tools/promote_maigret.py --count 100
+python -m mentalist --site-health --health-json /tmp/health.json
+python -m mentalist USER --manifest /tmp/evidence.json
 ```
 
 `mentalist/correlate.py` extracts public metadata and
@@ -164,7 +168,7 @@ The release is GitHub-only; no PyPI credentials or environments are required.
 After a GitHub release (the sdist is attached as an asset), generate the formula:
 
 ```bash
-python -m mentalist.homebrew 2.16.0 --github-release \
+python -m mentalist.homebrew 2.17.0 --github-release \
   --output packaging/homebrew/mentalist.rb
 ```
 

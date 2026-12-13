@@ -255,6 +255,10 @@ def write_bundle(directory: str | Path, data: CaseData) -> list[Path]:
     paths += [maltego, links]
     core.write_json(str(directory / f"{base}-results.json"), data.results,
                     data.elapsed, quiet=True)
+    core.write_evidence_manifest(
+        str(directory / f"{base}-evidence.json"), data.username,
+        data.results, data.elapsed, quiet=True)
     paths += [directory / f"{base}-results.json",
+              directory / f"{base}-evidence.json",
               write_manifest(directory / f"{base}-intel.json", data)]
     return paths

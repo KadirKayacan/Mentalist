@@ -1,5 +1,7 @@
 # Benchmark
 
+[![Benchmark](https://img.shields.io/endpoint?url=https://kadirkayacan.github.io/Mentalist/assets/benchmark.json)](https://kadirkayacan.github.io/Mentalist/benchmark/)
+
 Mentalist vs **Sherlock** and **Maigret** on ground-truthed usernames.
 
 Run date: **2026-12-13**  

@@ -103,6 +103,16 @@ def build_parser() -> argparse.ArgumentParser:
                    help="write Maltego entity/link CSV files")
     p.add_argument("--case", help="case name for OSINT exports")
     p.add_argument("--note", help="case note for OSINT exports")
+    p.add_argument("--site-health", action="store_true",
+                   help="live health report for sites with test values")
+    p.add_argument("--health-json", metavar="PATH",
+                   help="write the site-health report as JSON")
+    p.add_argument("--health-html", metavar="PATH",
+                   help="write the site-health report as HTML")
+    p.add_argument("--manifest", metavar="PATH",
+                   help="write a SHA-256 evidence manifest (JSON)")
+    p.add_argument("--sign-key", metavar="KEY",
+                   help="GPG key ID to detach-sign evidence manifests")
 
     p.add_argument("--json", metavar="PATH", help="write full results as JSON")
     p.add_argument("--csv", metavar="PATH", help="write results as CSV")
@@ -286,6 +296,8 @@ def parse_args(argv):
         args.control = "all"
     if args.intel or args.graph or args.obsidian or args.maltego:
         args.correlate = True
+    if args.sign_key and not (args.manifest or args.intel):
+        die("--sign-key requires --manifest or --intel")
     if args.full:
         from .catalog import load_full_catalog
         try:
@@ -308,7 +320,8 @@ def parse_args(argv):
         args.usernames = list(dict.fromkeys(args.usernames))
 
     if not (args.usernames or args.list_sites or args.selftest
-            or args.doctor or args.init_config or args.clear_cache
+            or args.doctor or args.site_health or args.init_config
+            or args.clear_cache
             or args.clear_history or args.history is not None
             or args.diff_only or args.test_notify or args.serve
             or args.mcp or args.tui or args.update_sites
@@ -763,7 +776,8 @@ def _export_path(path: str, username: str, many: bool) -> Path:
 
 def _write_intel(args, username, results, metas, correlations, elapsed, paint):
     from . import intel
-    if not (args.intel or args.graph or args.obsidian or args.maltego):
+    if not (args.intel or args.graph or args.obsidian or args.maltego
+            or args.manifest or args.sign_key):
         return
     data = intel.CaseData(
         username=username, results=results, metas=metas,
@@ -782,8 +796,24 @@ def _write_intel(args, username, results, metas, correlations, elapsed, paint):
     if args.maltego:
         written += list(intel.write_maltego(
             _export_path(args.maltego, username, many), data))
+    evidence = None
+    if args.manifest:
+        evidence, _ = core.write_evidence_manifest(
+            str(_export_path(args.manifest, username, many)),
+            username, results, elapsed, quiet=True)
+        written.append(Path(evidence))
+    if args.intel:
+        evidence = Path(args.intel).expanduser() / (
+            f"{''.join(c if c.isalnum() or c in '-_.' else '-' for c in username)}"
+            "-evidence.json")
+    if args.sign_key and evidence and evidence.is_file():
+        try:
+            signature = core.sign_manifest(str(evidence), args.sign_key)
+        except RuntimeError as exc:
+            die(str(exc))
+        written.append(Path(signature))
     if written and not args.quiet:
-        print(paint("\n  OSINT exports:", "1;36"))
+        print(paint("\n  Exports:", "1;36"))
         for path in written:
             print(paint(f"    {path}", "2"))
 
@@ -829,14 +859,15 @@ def _process_user(username, sites, client, cache, history, args, paint, tty,
             from . import correlate
             print(paint("\n  Possible account links (not identity proof)", "1;36"))
             print(correlate.render_correlations(correlations))
-        _write_intel(args, username, ordered, metas, correlations,
-                     time.monotonic() - user_start, paint)
         if diff is not None:
             _print_diff(diff, paint)
         elif first_scan:
             print(paint("  first stored scan; no diff yet", "2"))
         if args.explain:
             _print_explain(ordered, paint)
+
+    _write_intel(args, username, ordered, metas, correlations,
+                 time.monotonic() - user_start, paint)
 
     if args.html:
         path = _html_path(args.html, username, len(args.usernames) > 1)
@@ -941,6 +972,8 @@ def main(argv=None):
         args.cache_path = args.cache_path or str(cache_path())
         return run_doctor(args, paint)
 
+    if args.site_health:
+        return core.cmd_site_health(args, paint)
     if args.list_sites:
         core.cmd_list_sites(args, paint)
         return 0

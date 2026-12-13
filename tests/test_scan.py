@@ -17,6 +17,18 @@ from mentalist import doctor  # noqa: E402
 from mentalist.cache import Cache  # noqa: E402
 
 
+class HealthVerdictTests(unittest.TestCase):
+    def test_verdicts(self):
+        site = core.SITE_BY_NAME["github"]
+        found = core.Result("u", site, core.FOUND, "ok", "high")
+        missing = core.Result("u", site, core.NOT_FOUND, "404", "high")
+        blocked = core.Result("u", site, core.UNKNOWN,
+                              "blocked / anti-bot (HTTP 403)", "low")
+        self.assertEqual(core._health_verdict(found, missing)[0], "PASS")
+        self.assertEqual(core._health_verdict(found, blocked)[0], "SKIP")
+        self.assertEqual(core._health_verdict(missing, missing)[0], "FAIL")
+
+
 class DisplayUrlTests(unittest.TestCase):
     def test_lichess_uses_api_canonical_url(self):
         class Client:

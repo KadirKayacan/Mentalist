@@ -4,6 +4,7 @@
 [![Docs](https://github.com/KadirKayacan/Mentalist/actions/workflows/docs.yml/badge.svg)](https://kadirkayacan.github.io/Mentalist/)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://github.com/KadirKayacan/Mentalist)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Benchmark](https://img.shields.io/endpoint?url=https://kadirkayacan.github.io/Mentalist/assets/benchmark.json)](https://kadirkayacan.github.io/Mentalist/benchmark/)
 
 **Mentalist** is a terminal-based **verified** username search. It works like
 Sherlock/maigret, but never guesses from a single HTTP status code: every site
@@ -24,7 +25,7 @@ available it is used automatically as a fallback HTTP engine.
 ```
 $ ./mentalist.py torvalds
 
-  mentalist 2.16.0  ·  514 sites  ·  2026-12-13 16:30
+  mentalist 2.17.0  ·  514 sites  ·  2026-12-13 16:30
 
   torvalds  ·  79 found  ·  514 sites checked
 
@@ -80,6 +81,9 @@ time.
 * Optional **full catalog**: 11,113 sites with `--full`
 * Optional **OSINT correlation** (`--correlate`): shared avatars, links and bios
 * **OSINT case bundle** (`--intel DIR`): graph, Obsidian note, Maltego CSV, JSON
+* **Evidence manifests** (`--manifest`): body/title hashes, timestamps and
+  manifest SHA-256; optional GPG signing with `--sign-key`
+* **Site health** (`--site-health`): live PASS/FAIL/SKIP report per site
 * **Benchmark harness** vs Sherlock and Maigret (`tools/benchmark.py`)
 * **FOUND-only output by default**; `--all` shows everything
 * `FOUND` / `NOT_FOUND` / `UNKNOWN` / `ERROR` / `SKIPPED` states
@@ -126,7 +130,7 @@ time.
 ```bash
 pipx install git+https://github.com/KadirKayacan/Mentalist.git
 # or pin a release:
-pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.16.0"
+pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.17.0"
 mentalist --version
 ```
 
@@ -134,7 +138,7 @@ Every release attaches a wheel and an sdist to GitHub Releases:
 
 ```bash
 python3 -m pip install \
-  https://github.com/KadirKayacan/Mentalist/releases/download/v2.16.0/mentalist-2.16.0-py3-none-any.whl
+  https://github.com/KadirKayacan/Mentalist/releases/download/v2.17.0/mentalist-2.17.0-py3-none-any.whl
 ```
 
 ### From source
@@ -175,7 +179,7 @@ brew install <tap>/mentalist
 Generate a formula locally:
 
 ```bash
-python -m mentalist.homebrew 2.16.0 --github-release --output mentalist.rb
+python -m mentalist.homebrew 2.17.0 --github-release --output mentalist.rb
 brew install --build-from-source ./mentalist.rb
 ```
 
@@ -194,6 +198,13 @@ brew install --build-from-source ./mentalist.rb
 # write a complete OSINT case bundle
 ./mentalist.py torvalds --intel cases/linus \
   --case "LINUS-2026-001" --note "First pass"
+
+# signed evidence manifest
+./mentalist.py torvalds --manifest evidence.json --sign-key 0xKEYID
+gpg --verify evidence.json.asc evidence.json
+
+# live rule health report
+./mentalist.py --site-health --health-json health.json --health-html health.html
 
 # also show missing / unknown results
 ./mentalist.py torvalds --all
@@ -873,6 +884,17 @@ with `--graph`, `--obsidian` and `--maltego`.
 **Correlations are not identity proof.** They are leads for manual review. See
 [OSINT exports](docs/osint.md).
 
+## Trust: evidence, health and signed reports
+
+`--manifest` records the status, evidence, final URL, page title, SHA-256 of the
+response body and a timestamp for every result, plus a `manifest_sha256`.
+`--sign-key KEYID` detaches a GPG signature (`manifest.json.asc`). `--intel`
+bundles the manifest with the OSINT exports.
+
+`--site-health` runs each site's known-existing/known-missing test pair and
+reports PASS/FAIL/SKIP; `--health-json` and `--health-html` write the full
+report. See [Trust & evidence](docs/trust.md).
+
 ## Benchmark
 
 `tools/benchmark.py` runs Mentalist, Sherlock and Maigret on the same
@@ -889,7 +911,7 @@ Full methodology and per-user tables: [Benchmark](https://github.com/KadirKayaca
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v   # 142 offline tests
+python3 -m unittest discover -s tests -v   # 145 offline tests
 python3 -m mentalist --selftest              # live rule test (needs network)
 python3 -m mentalist --doctor
 python3 -m ruff check .

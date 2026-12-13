@@ -76,7 +76,7 @@ mentalist torvalds --intel cases/linus --case "Linus" --note "test case"
 ```
 
 ```text
-OSINT exports:
+Exports:
   cases/linus/torvalds-graph.html
   cases/linus/torvalds.md
   cases/linus/torvalds-maltego.csv

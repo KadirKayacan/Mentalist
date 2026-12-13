@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.17.0
+
+### Added
+
+- **Evidence manifests** (`--manifest`): status, evidence, final URL, page
+  title, response-body SHA-256, check timestamp and `manifest_sha256` for every
+  result. JSON/CSV include the new fields.
+- **GPG signing** (`--sign-key KEYID`): detached armored signature next to the
+  manifest; verified with `gpg --verify`.
+- **Site health** (`--site-health`): live PASS/FAIL/SKIP report using each
+  site's known-existing/known-missing pair, with `--health-json` and
+  `--health-html` outputs.
+- **Benchmark badge** served from `docs/assets/benchmark.json` (Shields
+  endpoint) and shown in the README/docs.
+- `--intel` bundles now include `<user>-evidence.json`.
+- Trust documentation: `docs/trust.md`; 145 offline tests.
+
+## 2.16.0
 ## 2.16.0
 
 ### Added

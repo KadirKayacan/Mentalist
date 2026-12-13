@@ -107,6 +107,8 @@ mentalist torvalds --intel cases/t  # graph + note + Maltego + JSON bundle
 mentalist torvalds --graph g.html   # self-contained correlation graph
 mentalist torvalds --obsidian c.md  # Obsidian case note
 mentalist torvalds --maltego m.csv  # Maltego entities/links
+mentalist torvalds --manifest evidence.json --sign-key 0xKEYID
+mentalist --site-health --health-json health.json --health-html health.html
 ```
 
 Strict verification is on by default: every FOUND result is control-probed and

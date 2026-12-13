@@ -1,5 +1,7 @@
 # Benchmark vs Sherlock and Maigret
 
+[![Benchmark](https://img.shields.io/endpoint?url=https://kadirkayacan.github.io/Mentalist/assets/benchmark.json)](https://kadirkayacan.github.io/Mentalist/benchmark/)
+
 Run date: **2026-12-13**  
 Tools: Mentalist **2.15.0**, Sherlock **0.16.2**, Maigret **0.6.7**
 

@@ -23,6 +23,7 @@ import collections
 import csv
 import datetime as _dt
 import gzip
+import hashlib
 import json
 import os
 import random
@@ -485,6 +486,7 @@ SITES = [
       nf_title=(r"^Join .+ Professionals",),
       test_found="freelancer", test_missing="zzq9nope7t2"),
     S("Guru", "https://www.guru.com/freelancers/{u}", "other",
+      nf_title=(r"Page Not Found",), confidence="high",
       test_found="guru", test_missing="zzq9nope7t2"),
     S("Workana", "https://www.workana.com/freelancer/{u}", "other",
       test_found="workana", test_missing="zzq9nope7t2"),
@@ -1364,6 +1366,10 @@ class Result:
     error: str = ""
     verified: bool | None = None
     cached: bool = False
+    page_title: str = ""
+    final_url: str = ""
+    body_sha256: str = ""
+    checked_at: str = ""
 
 
 def scan_one(username: str, site: Site, client) -> Result:
@@ -1409,7 +1415,13 @@ def scan_one(username: str, site: Site, client) -> Result:
     return Result(username, site, status, evidence, conf,
                   url=display_url, http_status=resp.status,
                   elapsed_ms=int(resp.elapsed * 1000),
-                  error=resp.error if status == ERROR else "")
+                  error=resp.error if status == ERROR else "",
+                  page_title=resp.title,
+                  final_url=resp.url,
+                  body_sha256=hashlib.sha256(
+                      (resp.text or "").encode("utf-8", "replace")).hexdigest(),
+                  checked_at=_dt.datetime.now(
+                      _dt.timezone.utc).isoformat(timespec="seconds"))
 
 
 def verify_result(result: Result, client) -> Result:
@@ -1869,6 +1881,10 @@ def write_json(path: str, results: list[Result], elapsed: float, quiet: bool = F
             "elapsed_ms": r.elapsed_ms,
             "verified": r.verified,
             "cached": r.cached,
+            "page_title": r.page_title,
+            "final_url": r.final_url,
+            "body_sha256": r.body_sha256,
+            "checked_at": r.checked_at,
             "error": r.error or None,
             "third_party": r.site.third_party,
         } for r in results],
@@ -1882,16 +1898,73 @@ def write_json(path: str, results: list[Result], elapsed: float, quiet: bool = F
 def write_csv(path: str, results: list[Result], quiet: bool = False):
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["username", "site", "status", "url", "http_status",
-                    "confidence", "evidence", "elapsed_ms", "verified",
-                    "cached", "error"])
+        w.writerow(["username", "site", "status", "url", "final_url",
+                    "http_status", "confidence", "evidence", "elapsed_ms",
+                    "verified", "cached", "page_title", "body_sha256",
+                    "checked_at", "error"])
         for r in results:
-            w.writerow([r.username, r.site.name, r.status, r.url, r.http_status,
-                        r.confidence, r.evidence, r.elapsed_ms,
+            w.writerow([r.username, r.site.name, r.status, r.url,
+                        r.final_url, r.http_status, r.confidence, r.evidence,
+                        r.elapsed_ms,
                         "" if r.verified is None else str(r.verified).lower(),
-                        str(r.cached).lower(), r.error])
+                        str(r.cached).lower(), r.page_title, r.body_sha256,
+                        r.checked_at, r.error])
     if not quiet:
         print(paint_line(f"  CSV  → {path}", "2"))
+
+
+def write_evidence_manifest(path: str, username: str,
+                            results: list[Result], elapsed: float,
+                            quiet: bool = False) -> tuple[str, str]:
+    entries = [{
+        "site": r.site.name,
+        "category": r.site.category,
+        "status": r.status,
+        "url": r.url,
+        "final_url": r.final_url,
+        "http_status": r.http_status,
+        "page_title": r.page_title,
+        "body_sha256": r.body_sha256,
+        "confidence": r.confidence,
+        "evidence": r.evidence,
+        "verified": r.verified,
+        "checked_at": r.checked_at,
+        "elapsed_ms": r.elapsed_ms,
+        "error": r.error or None,
+    } for r in results]
+    digest = hashlib.sha256(
+        json.dumps(entries, sort_keys=True, ensure_ascii=False)
+        .encode("utf-8")).hexdigest()
+    payload = {
+        "tool": "mentalist",
+        "version": VERSION,
+        "username": username,
+        "generated_at": _dt.datetime.now(
+            _dt.timezone.utc).isoformat(timespec="seconds"),
+        "elapsed_seconds": round(elapsed, 2),
+        "manifest_sha256": digest,
+        "results": entries,
+    }
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=2, ensure_ascii=False)
+    if not quiet:
+        print(paint_line(f"  evidence → {path}", "2"))
+    return path, digest
+
+
+def sign_manifest(path: str, key: str) -> str:
+    """Detach-sign a manifest with GnuPG; returns the .asc path."""
+    if not shutil.which("gpg"):
+        raise RuntimeError("gpg was not found in PATH")
+    signature = f"{path}.asc"
+    proc = subprocess.run(
+        ["gpg", "--batch", "--yes", "--local-user", key, "--armor",
+         "--detach-sign", "--output", signature, path],
+        capture_output=True, text=True)
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout or "").strip()
+        raise RuntimeError(f"gpg signing failed: {detail}")
+    return signature
 
 
 _COLOR_ENABLED = True
@@ -1980,6 +2053,114 @@ def cmd_selftest(args, paint):
           f"{paint(str(skipped) + ' skipped/blocked', '33')}")
     client.close()
     return 1 if failed else 0
+
+
+def _health_verdict(got_found: Result, got_missing: Result) -> tuple[str, str]:
+    if _blocked_result(got_found) or _blocked_result(got_missing):
+        return "SKIP", "blocked / anti-bot"
+    if got_found.status == FOUND and got_missing.status == NOT_FOUND:
+        return "PASS", ""
+    return "FAIL", (f"found→{got_found.status}, missing→{got_missing.status}")
+
+
+def cmd_site_health(args, paint) -> int:
+    """Live rule-health report for sites that carry test values."""
+    sites = [s for s in select_sites(args) if s.test_found and s.test_missing]
+    if not sites:
+        print(paint("  no sites with test values selected", "33"))
+        return 0
+    client = HybridClient(timeout=args.timeout, retries=args.retries,
+                          proxy=args.proxy, min_host_interval=args.delay,
+                          backend=args.backend)
+    tasks = []
+    for site in sites:
+        tasks.append((site, site.test_found, FOUND))
+        tasks.append((site, site.test_missing, NOT_FOUND))
+    results = _run_check_batch(client, tasks, args.threads)
+    for attempt in range(2):
+        retry = [t for t in tasks
+                 if _blocked_result(results[(t[0].name, t[2])])
+                 or results[(t[0].name, t[2])].status == ERROR]
+        if not retry:
+            break
+        time.sleep(2.5 + 2.0 * attempt)
+        results.update(_run_check_batch(client, retry, min(args.threads, 4)))
+    now = _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")
+    rows = []
+    counts = {"PASS": 0, "FAIL": 0, "SKIP": 0}
+    for site in sorted(sites, key=lambda s: s.name):
+        got_found = results[(site.name, FOUND)]
+        got_missing = results[(site.name, NOT_FOUND)]
+        verdict, reason = _health_verdict(got_found, got_missing)
+        counts[verdict] += 1
+        rows.append({
+            "site": site.name,
+            "category": site.category,
+            "confidence": site.confidence,
+            "verdict": verdict,
+            "reason": reason,
+            "found_status": got_found.status,
+            "found_evidence": got_found.evidence,
+            "missing_status": got_missing.status,
+            "missing_evidence": got_missing.evidence,
+            "checked_at": now,
+        })
+        if verdict != "PASS":
+            color = "31;1" if verdict == "FAIL" else "33"
+            print(f"  {paint(verdict.ljust(4), color)}  {site.name:<24}"
+                  f" {paint(reason, '2')}")
+    print()
+    print(f"  {paint(str(counts['PASS']) + ' passed', '32')} · "
+          f"{paint(str(counts['FAIL']) + ' failed', '31')} · "
+          f"{paint(str(counts['SKIP']) + ' skipped', '33')}")
+    report = {
+        "tool": "mentalist",
+        "version": VERSION,
+        "generated_at": now,
+        "summary": counts,
+        "sites": rows,
+    }
+    if args.health_json:
+        path = Path(args.health_json).expanduser()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(report, indent=2, ensure_ascii=False),
+                        encoding="utf-8")
+        print(paint(f"  health JSON → {path}", "2"))
+    if args.health_html:
+        path = Path(args.health_html).expanduser()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        cells = []
+        for row in rows:
+            cells.append(
+                f"<tr><td>{_html_escape(row['site'])}</td>"
+                f"<td>{_html_escape(row['category'])}</td>"
+                f"<td>{_html_escape(row['verdict'])}</td>"
+                f"<td>{_html_escape(row['reason'])}</td>"
+                f"<td>{_html_escape(row['found_evidence'])}</td>"
+                f"<td>{_html_escape(row['missing_evidence'])}</td></tr>")
+        markup = ("<!doctype html><html><head><meta charset='utf-8'>"
+                  "<title>Mentalist site health</title><style>"
+                  "body{font-family:system-ui,sans-serif;margin:24px}"
+                  "table{border-collapse:collapse;width:100%}"
+                  "td,th{border:1px solid #ddd;padding:6px;font-size:13px}"
+                  "th{background:#f3f4f6;text-align:left}"
+                  "</style></head><body><h1>Mentalist site health</h1>"
+                  f"<p>Generated {now} · Mentalist {VERSION}</p>"
+                  f"<p>PASS {counts['PASS']} · FAIL {counts['FAIL']} · "
+                  f"SKIP {counts['SKIP']}</p><table><thead><tr>"
+                  "<th>Site</th><th>Category</th><th>Verdict</th>"
+                  "<th>Reason</th><th>Found check</th><th>Missing check</th>"
+                  "</tr></thead><tbody>" + "".join(cells) +
+                  "</tbody></table></body></html>")
+        path.write_text(markup, encoding="utf-8")
+        print(paint(f"  health HTML → {path}", "2"))
+    client.close()
+    return 1 if counts["FAIL"] else 0
+
+
+def _html_escape(value) -> str:
+    import html as _html
+    return _html.escape("" if value is None else str(value), quote=True)
 
 
 def _blocked_result(r: Result) -> bool:
