@@ -249,4 +249,6 @@ def run_doctor(args, paint: core.Palette) -> int:
     print("  " + " · ".join(summary))
     if getattr(args, "deep", False):
         fails += _deep_check(args, paint)
+    if not getattr(args, "quiet", False):
+        core.print_credit(paint)
     return 1 if fails else 0

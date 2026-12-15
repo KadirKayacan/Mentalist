@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.19.1
+
+### Added
+
+- Developer credit **@kadirkayacan** in terminal summaries, `--version`,
+  HTML reports, TUI header, web UI footer, JSON/evidence/intel manifests and
+  MCP `health`. 157 offline tests.
+
+## 2.19.0
 ## 2.19.0
 
 ### Added

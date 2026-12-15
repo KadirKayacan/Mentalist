@@ -49,6 +49,9 @@ from .extended import build_sites as _build_extended_sites
 from .standard_plus import build_sites as _build_standard_plus
 
 from . import __version__ as VERSION
+
+DEVELOPER = "@kadirkayacan"
+CREDIT = f"Developed by {DEVELOPER}"
 MAX_BODY = 1_500_000
 REDIRECT_CODES = (301, 302, 303, 307, 308)
 RETRY_STATUSES = (429, 500, 502, 503, 504)
@@ -1840,6 +1843,11 @@ def print_summary(results: list[Result], elapsed: float, site_count: int,
     print("  " + ch["bl"] + ch["h"] * inner + ch["br"])
 
 
+def print_credit(paint: Palette):
+    print()
+    print("  " + paint(CREDIT, "2"))
+
+
 def print_found_urls(results: list[Result], paint: Palette):
     found = [r for r in results if r.status == FOUND]
     if not found:
@@ -1905,6 +1913,7 @@ def write_json(path: str, results: list[Result], elapsed: float, quiet: bool = F
     payload = {
         "tool": "mentalist",
         "version": VERSION,
+        "developer": DEVELOPER,
         "generated_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
         "elapsed_seconds": round(elapsed, 2),
         "summary": {k: sum(1 for r in results if r.status == k)
@@ -1978,6 +1987,7 @@ def write_evidence_manifest(path: str, username: str,
     payload = {
         "tool": "mentalist",
         "version": VERSION,
+        "developer": DEVELOPER,
         "username": username,
         "generated_at": _dt.datetime.now(
             _dt.timezone.utc).isoformat(timespec="seconds"),
@@ -2044,6 +2054,7 @@ def cmd_list_sites(args, paint):
     counts = collections.Counter(s.category for s in sites)
     print()
     print("  " + paint(" · ".join(f"{c} {n}" for c, n in sorted(counts.items())), "2"))
+    print_credit(paint)
 
 
 def cmd_selftest(args, paint):
@@ -2098,6 +2109,8 @@ def cmd_selftest(args, paint):
     print(f"  {paint(str(passed) + ' passed', '32')} · "
           f"{paint(str(failed) + ' failed', '31')} · "
           f"{paint(str(skipped) + ' skipped/blocked', '33')}")
+    if not getattr(args, "quiet", False):
+        print_credit(paint)
     client.close()
     return 1 if failed else 0
 
@@ -2208,6 +2221,8 @@ def cmd_site_health(args, paint) -> int:
                   "</tbody></table></body></html>")
         path.write_text(markup, encoding="utf-8")
         print(paint(f"  health HTML → {path}", "2"))
+    if not getattr(args, "quiet", False):
+        print_credit(paint)
     client.close()
     return 1 if counts["FAIL"] else 0
 

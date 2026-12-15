@@ -28,6 +28,18 @@ class EvidenceTests(unittest.TestCase):
             self.assertTrue(payload["results"][0]["verified"])
 
 
+class DeveloperCreditTests(unittest.TestCase):
+    def test_json_includes_developer(self):
+        site = core.SITE_BY_NAME["github"]
+        result = core.Result("alice", site, core.FOUND, "HTTP 200", "high",
+                             url="https://github.com/alice", verified=True)
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "out.json"
+            core.write_json(str(path), [result], 0.5, quiet=True)
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(payload["developer"], "@kadirkayacan")
+
+
 class BadgeTests(unittest.TestCase):
     def test_benchmark_badge_json(self):
         root = Path(__file__).resolve().parents[1]

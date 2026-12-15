@@ -11,6 +11,8 @@ Sherlock/maigret, but never guesses from a single HTTP status code: every site
 carries a detection rule written by measuring real behaviour. When it cannot be
 sure, it returns **UNKNOWN** — it never produces a wrong "found / not found".
 
+Developed by **[@kadirkayacan](https://github.com/kadirkayacan)**.
+
 **514 standard platforms** + **2 browser-only** (Instagram, Trakt) plus an
 optional **11,113-site full catalog** (`--full`, derived from Maigret). By default only platforms with an
 **existing account** are shown; use `--all` to see every result.
@@ -25,7 +27,7 @@ available it is used automatically as a fallback HTTP engine.
 ```
 $ ./mentalist.py torvalds
 
-  mentalist 2.19.0  ·  514 sites  ·  2026-12-13 16:30
+  mentalist 2.19.1  ·  514 sites  ·  2026-12-13 16:30
 
   torvalds  ·  79 found  ·  514 sites checked
 
@@ -137,7 +139,7 @@ time.
 ```bash
 pipx install git+https://github.com/KadirKayacan/Mentalist.git
 # or pin a release:
-pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.19.0"
+pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.19.1"
 mentalist --version
 ```
 
@@ -145,7 +147,7 @@ Every release attaches a wheel and an sdist to GitHub Releases:
 
 ```bash
 python3 -m pip install \
-  https://github.com/KadirKayacan/Mentalist/releases/download/v2.19.0/mentalist-2.19.0-py3-none-any.whl
+  https://github.com/KadirKayacan/Mentalist/releases/download/v2.19.1/mentalist-2.19.1-py3-none-any.whl
 ```
 
 ### From source
@@ -186,7 +188,7 @@ brew install <tap>/mentalist
 Generate a formula locally:
 
 ```bash
-python -m mentalist.homebrew 2.19.0 --github-release --output mentalist.rb
+python -m mentalist.homebrew 2.19.1 --github-release --output mentalist.rb
 brew install --build-from-source ./mentalist.rb
 ```
 
@@ -963,7 +965,7 @@ Full methodology and per-user tables: [Benchmark](https://github.com/KadirKayaca
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v   # 156 offline tests
+python3 -m unittest discover -s tests -v   # 157 offline tests
 python3 -m mentalist --selftest              # live rule test (needs network)
 python3 -m mentalist --doctor
 python3 -m ruff check .

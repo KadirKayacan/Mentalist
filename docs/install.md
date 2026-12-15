@@ -11,7 +11,7 @@
 ```bash
 pipx install git+https://github.com/KadirKayacan/Mentalist.git
 # or pin a release tag:
-pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.19.0"
+pipx install "git+https://github.com/KadirKayacan/Mentalist.git@v2.19.1"
 mentalist --version
 ```
 
@@ -19,7 +19,7 @@ Every release also ships a wheel and an sdist:
 
 ```bash
 python3 -m pip install \
-  https://github.com/KadirKayacan/Mentalist/releases/download/v2.19.0/mentalist-2.19.0-py3-none-any.whl
+  https://github.com/KadirKayacan/Mentalist/releases/download/v2.19.1/mentalist-2.19.1-py3-none-any.whl
 ```
 
 ## From source
@@ -53,7 +53,7 @@ brew install <tap>/mentalist
 To build from a locally generated formula:
 
 ```bash
-python -m mentalist.homebrew 2.19.0 --github-release --output mentalist.rb
+python -m mentalist.homebrew 2.19.1 --github-release --output mentalist.rb
 brew install --build-from-source ./mentalist.rb
 ```
 

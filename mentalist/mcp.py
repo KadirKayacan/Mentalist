@@ -281,7 +281,8 @@ class McpServer:
     def _health(self):
         cats = len({s.category for s in core.SITES})
         payload = {"status": "ok", "version": __version__,
-                   "sites": len(core.SITES), "categories": cats}
+                   "sites": len(core.SITES), "categories": cats,
+                   "developer": core.DEVELOPER}
         return _text_result(
             f"mentalist {__version__} · {payload['sites']} sites · "
             f"{cats} categories", payload)

@@ -587,8 +587,9 @@ font-size:12px}
   <h2>History</h2>
   <section id="history" class="hist"></section>
 </main>
-<footer>Local instance · only publicly visible profile data · UNKNOWN means the
-site could not be judged reliably.</footer>
+<footer>Local instance · Developed by <a href="https://github.com/kadirkayacan"
+target="_blank" rel="noopener noreferrer">@kadirkayacan</a> · only publicly
+visible profile data · UNKNOWN means the site could not be judged reliably.</footer>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",

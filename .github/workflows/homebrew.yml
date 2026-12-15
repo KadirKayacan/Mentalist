@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "mentalist version (e.g. 2.19.0)"
+        description: "mentalist version (e.g. 2.19.1)"
         required: true
 
 jobs:

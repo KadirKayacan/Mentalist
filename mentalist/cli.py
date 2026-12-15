@@ -250,7 +250,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--list-sites", action="store_true", help="list available sites")
     p.add_argument("--selftest", action="store_true",
                    help="verify detection rules against known accounts")
-    p.add_argument("--version", action="version", version=f"mentalist {__version__}")
+    p.add_argument("--version", action="version",
+                   version=f"mentalist {__version__} · {core.CREDIT}")
     return p
 
 
@@ -1155,6 +1156,9 @@ def main(argv=None):
                                        time.monotonic() - cycle_start,
                                        len(sites), args.threads, paint,
                                        workers_label=label)
+                    if args.urls:
+                        core.print_found_urls(cycle_results, paint)
+                    core.print_credit(paint)
                 if args.json:
                     core.write_json(args.json, cycle_results,
                                     time.monotonic() - cycle_start,
@@ -1249,6 +1253,7 @@ def main(argv=None):
                            paint, workers_label=label)
         if args.urls:
             core.print_found_urls(all_results, paint)
+        core.print_credit(paint)
     if args.json:
         core.write_json(args.json, all_results, elapsed, quiet=args.quiet)
     if args.csv:

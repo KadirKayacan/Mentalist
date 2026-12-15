@@ -194,6 +194,7 @@ def _draw(stdscr, state: TuiState):
     cat = state.category or "all"
     _put(stdscr, 0, 1,
          f" mentalist {__version__} · {len(core.SITES)} sites · "
+         f"@kadirkayacan · "
          f"category: {cat} · "
          f"{'all results' if state.show_all else 'found only'}",
          curses.color_pair(5) | curses.A_BOLD)

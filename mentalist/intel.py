@@ -224,6 +224,7 @@ def write_manifest(path: str | Path, data: CaseData) -> Path:
     payload = {
         "tool": "mentalist",
         "version": __version__,
+        "developer": core.DEVELOPER,
         "generated": data.generated,
         "username": data.username,
         "case": data.case,
